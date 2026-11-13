@@ -1,7 +1,7 @@
 # Footwear
 
 Flutter coursework app inspired by Maison Margiela.
-LAB 5, LAB 6, LAB 7, LW8 and LW9 are implemented in the same project.
+LAB 5, LAB 6, LAB 7, LW8, LW9 and LW10 are implemented in the same project.
 
 Author: Nurdaulet Orazgeldy
 Project folder: ProjectIOS
@@ -85,6 +85,28 @@ Entry point: lib/lab9/main_lab9.dart
 - Changes on the cart screen update the catalog immediately: button states and
   the badge are rebuilt with context.watch.
 
+## LW10 — Cloud Product Explorer and Detail Carousel
+
+Entry point: lib/lab10/main_lab10.dart
+
+    flutter run -d chrome -t lib/lab10/main_lab10.dart
+
+Data comes from https://fakestoreapi.com/products.
+
+- **Model:** Product.fromJson converts the price with
+  (json['price'] as num).toDouble() and uses null-safe fallbacks. The nested
+  rating object is parsed into rating and reviewCount.
+- **Network:** http.get with a 10 second timeout and try-catch. Status 200 is
+  parsed, 404 and 5xx show a clear error message.
+- **Three UI states:** loading spinner, product list (ListView.separated with
+  image thumbnails, titles, ratings and RefreshIndicator) and an error screen
+  with a Retry Connection button that reloads without restarting the app.
+- **Detail screen:** Hero transition (product_image_{id}), PageView.builder
+  carousel with a page counter (1 / 3) and animated dots, category badge,
+  description and a sticky Add to Cart button.
+- **Share:** a bottom sheet with the deep link narxoz://store/product/{id} and
+  a copy button.
+
 ## Project Structure
 
     lib/
@@ -113,7 +135,6 @@ Entry point: lib/lab9/main_lab9.dart
         orders_screen.dart
         tracking_screen.dart
         smart_catalog_screen.dart
-        product_screen.dart
       widgets/
         product_cover.dart
         product_info.dart
@@ -124,6 +145,14 @@ Entry point: lib/lab9/main_lab9.dart
         cart_provider.dart
         catalog_screen.dart
         cart_view_screen.dart
+      lab10/
+        main_lab10.dart
+        product.dart
+        product_service.dart
+        product_image.dart
+        product_list_screen.dart
+        product_detail_screen.dart
+        share_sheet.dart
 
 ## Run
 
@@ -132,6 +161,11 @@ From the repository root:
     cd ProjectIOS
     flutter pub get
     flutter run -d chrome
+
+Other entry points:
+
+    flutter run -d chrome -t lib/lab9/main_lab9.dart
+    flutter run -d chrome -t lib/lab10/main_lab10.dart
 
 For Xcode, open ProjectIOS/ios/Runner.xcworkspace.
 
@@ -150,12 +184,14 @@ Inside ProjectIOS:
 - Order tracking is a demo timer, not a real delivery service.
 - Changes in Smart Catalog are not saved; Reset Catalog restores the seed data.
 - The LW9 cart is separate from the main app cart and is kept in memory only.
-- product_screen.dart is the original LAB 5 screen and is no longer used.
-- Prices and ratings are demo data.
+- The LW10 API gives one image per product, so the carousel repeats it 3 times.
+- The LW10 deep link is shown as text; it is not registered in the system.
+- Prices and ratings in the main app are demo data.
 
 ## Credits
 
 Product images and design inspiration: https://www.maisonmargiela.com/
 Fonts: Cormorant Garamond and Roboto Mono.
+LW10 data: https://fakestoreapi.com/
 
 Educational project.
