@@ -26,14 +26,14 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>The app uses the camera to take photos for your diary.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>The app uses your photo library to choose pictures for the diary.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>The app uses your location to add coordinates to diary entries.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
-	<key>NSCameraUsageDescription</key>
-<string>The app uses the camera to take photos for your diary.</string>
-<key>NSPhotoLibraryUsageDescription</key>
-<string>The app uses your photo library to choose pictures for the diary.</string>
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>The app uses your location to add coordinates to diary entries.</string>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 		<key>UISceneConfigurations</key>
