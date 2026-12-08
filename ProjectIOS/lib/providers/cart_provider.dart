@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/cart_item.dart';
 import '../models/product.dart';
 
-class CartModel extends ChangeNotifier {
+class CartProvider extends ChangeNotifier {
   final List<CartItem> _items = [];
 
   List<CartItem> get items => List.unmodifiable(_items);
@@ -47,5 +47,3 @@ class CartModel extends ChangeNotifier {
     notifyListeners();
   }
 }
-
-final cart = CartModel();

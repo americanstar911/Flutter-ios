@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/cart_item.dart';
 import '../models/delivery.dart';
-import '../state/cart_model.dart';
+import '../providers/cart_provider.dart';
 import 'checkout_screen.dart';
 
 class CartScreen extends StatelessWidget {
@@ -14,9 +15,9 @@ class CartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Cart')),
-      body: ListenableBuilder(
-        listenable: cart,
-        builder: (context, _) {
+      body: Builder(
+        builder: (context) {
+          final cart = context.watch<CartProvider>();
           if (cart.isEmpty) {
             return const Center(child: Text('Your cart is empty.'));
           }
@@ -51,8 +52,6 @@ class CartScreen extends StatelessWidget {
                       LinearProgressIndicator(
                         value: math.min(1.0, cart.subtotal / freeDeliveryFrom),
                         minHeight: 4,
-                        color: Colors.black,
-                        backgroundColor: Colors.black12,
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -80,9 +79,6 @@ class CartScreen extends StatelessWidget {
                           ),
                           icon: const Icon(Icons.local_shipping_outlined),
                           label: const Text('Continue to delivery'),
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                          ),
                         ),
                       ),
                     ],
@@ -104,6 +100,8 @@ class _CartRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cart = context.read<CartProvider>();
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

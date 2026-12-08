@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/product.dart';
-import '../state/app_settings.dart';
-import '../state/cart_model.dart';
-import '../state/favorites_model.dart';
+import '../providers/cart_provider.dart';
+import '../providers/favorites_provider.dart';
+import '../providers/settings_provider.dart';
 import '../widgets/cart_action_bar.dart';
 import '../widgets/product_cover.dart';
 import '../widgets/product_info.dart';
@@ -34,6 +35,7 @@ class _DetailScreenState extends State<DetailScreen> {
   @override
   Widget build(BuildContext context) {
     final product = ModalRoute.of(context)!.settings.arguments as Product;
+    final favorites = context.watch<FavoritesProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -52,13 +54,11 @@ class _DetailScreenState extends State<DetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ListenableBuilder(
-                  listenable: favorites,
-                  builder: (context, _) => ProductCover(
-                    imagePath: product.imagePath,
-                    isBookmarked: favorites.isFavorite(product),
-                    onBookmarkPressed: () => favorites.toggle(product),
-                  ),
+                ProductCover(
+                  imagePath: product.imagePath,
+                  isBookmarked: favorites.isFavorite(product),
+                  onBookmarkPressed: () =>
+                      context.read<FavoritesProvider>().toggle(product),
                 ),
                 const SizedBox(height: 20),
                 ProductInfo(product: product),
@@ -76,15 +76,6 @@ class _DetailScreenState extends State<DetailScreen> {
                       ChoiceChip(
                         label: Text(s),
                         selected: size == s,
-                        showCheckmark: false,
-                        backgroundColor: Colors.white,
-                        selectedColor: Colors.black,
-                        surfaceTintColor: Colors.transparent,
-                        side: const BorderSide(color: Colors.black26),
-                        shape: const RoundedRectangleBorder(),
-                        labelStyle: TextStyle(
-                          color: size == s ? Colors.white : Colors.black,
-                        ),
                         onSelected: (_) => setState(() => size = s),
                       ),
                   ],
@@ -96,11 +87,6 @@ class _DetailScreenState extends State<DetailScreen> {
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.arrow_back),
                     label: const Text('Back to list'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: const RoundedRectangleBorder(),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -113,8 +99,8 @@ class _DetailScreenState extends State<DetailScreen> {
         onAddToCart: size == null
             ? null
             : () {
-                cart.add(product, size!);
-                if (!appSettings.notifications) return;
+                context.read<CartProvider>().add(product, size!);
+                if (!context.read<SettingsProvider>().notifications) return;
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/products.dart';
 import '../models/product.dart';
 
-class FavoritesModel extends ChangeNotifier {
+class FavoritesProvider extends ChangeNotifier {
   final Set<String> _ids = {};
 
   bool isFavorite(Product p) => _ids.contains(p.id);
@@ -21,5 +21,3 @@ class FavoritesModel extends ChangeNotifier {
     notifyListeners();
   }
 }
-
-final favorites = FavoritesModel();

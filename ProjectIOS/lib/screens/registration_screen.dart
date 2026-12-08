@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/user_provider.dart';
+import 'root_screen.dart';
 
 class RegistrationScreen extends StatefulWidget {
-  final Future<void> Function(String name, String email, String role)?
-  onRegistered;
-
-  const RegistrationScreen({super.key, this.onRegistered});
+  const RegistrationScreen({super.key});
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -32,13 +33,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     super.dispose();
   }
 
-  InputDecoration _decoration(String label) {
-    return InputDecoration(
-      labelText: label,
-      errorMaxLines: 3,
-      border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-    );
-  }
+  InputDecoration _decoration(String label) =>
+      InputDecoration(labelText: label);
 
   Future<void> _register() async {
     if (_isSubmitting) return;
@@ -56,25 +52,19 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     });
 
     try {
-      debugPrint('Full name: $name');
-      debugPrint('Email: $email');
-      debugPrint('Role: $role');
-      debugPrint('Terms accepted: $_acceptedTerms');
-
-      final onRegistered = widget.onRegistered;
-
-      if (onRegistered != null) {
-        await onRegistered(name, email, role);
-      } else {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('Registration successful!')),
-          );
-      }
-    } catch (error) {
-      debugPrint('Registration error: $error');
-
+      await context.read<UserProvider>().register(
+        name: name,
+        email: email,
+        role: role,
+      );
+      if (!mounted) return;
+      await _showSuccess(name, email, role);
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil<void>(
+        MaterialPageRoute<void>(builder: (_) => const RootScreen()),
+        (route) => false,
+      );
+    } catch (_) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context)
@@ -91,6 +81,28 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         });
       }
     }
+  }
+
+  Future<void> _showSuccess(String name, String email, String role) {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: const Text('Registration successful'),
+        content: Text(
+          'Your profile has been saved.\n\n'
+          'Full Name: $name\nEmail: $email\nRole: $role',
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -118,11 +130,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Enter your details and choose your role.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         height: 1.5,
                       ),
                     ),
@@ -306,9 +318,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     // Register button
                     FilledButton(
                       onPressed: _isSubmitting ? null : _register,
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
                       child: Text(_isSubmitting ? 'Saving...' : 'Register'),
                     ),
                     const SizedBox(height: 20),

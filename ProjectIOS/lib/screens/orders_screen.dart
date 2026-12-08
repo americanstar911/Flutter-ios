@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../state/orders_model.dart';
+import '../providers/orders_provider.dart';
 import 'tracking_screen.dart';
 
 class OrdersScreen extends StatelessWidget {
@@ -10,10 +11,9 @@ class OrdersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Order history')),
-      body: ListenableBuilder(
-        listenable: orders,
-        builder: (context, _) {
-          final list = orders.orders;
+      body: Builder(
+        builder: (context) {
+          final list = context.watch<OrdersProvider>().orders;
 
           if (list.isEmpty) {
             return const Center(child: Text('No orders yet.'));
@@ -64,9 +64,6 @@ class OrdersScreen extends StatelessWidget {
                       ),
                       icon: const Icon(Icons.local_shipping_outlined),
                       label: const Text('Track order'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.black,
-                      ),
                     ),
                   ],
                 ),

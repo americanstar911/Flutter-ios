@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../state/favorites_model.dart';
+import '../providers/favorites_provider.dart';
 import '../widgets/product_grid.dart';
 
 class FavoritesTab extends StatelessWidget {
@@ -8,28 +9,23 @@ class FavoritesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: favorites,
-      builder: (context, _) {
-        final items = favorites.items;
+    final items = context.watch<FavoritesProvider>().items;
 
-        if (items.isEmpty) {
-          return const Center(child: Text('No saved items yet.'));
-        }
+    if (items.isEmpty) {
+      return const Center(child: Text('No saved items yet.'));
+    }
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1100),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: ProductGrid(items: items),
-              ),
-            ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: ProductGrid(items: items),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

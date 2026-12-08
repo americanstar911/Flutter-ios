@@ -57,9 +57,6 @@ class OrderSuccessScreen extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.local_shipping_outlined),
                     label: const Text('Track order'),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -68,11 +65,6 @@ class OrderSuccessScreen extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () =>
                         Navigator.popUntil(context, (route) => route.isFirst),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: const RoundedRectangleBorder(),
-                    ),
                     child: const Text('Back to shop'),
                   ),
                 ),

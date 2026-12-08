@@ -5,13 +5,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/order.dart';
 
-class OrdersModel extends ChangeNotifier {
+/// История заказов и программа лояльности. Хранится на диске в JSON.
+class OrdersProvider extends ChangeNotifier {
   static const levels = [('Bronze', 0), ('Silver', 100), ('Gold', 300)];
 
+  final SharedPreferences _prefs;
   final List<Order> _orders = [];
-  int _points = 0;
-  int _lifetime = 0;
-  bool _loaded = false;
+  late int _points = _prefs.getInt('loyalty_points') ?? 0;
+  late int _lifetime = _prefs.getInt('loyalty_lifetime') ?? 0;
+
+  OrdersProvider(this._prefs) {
+    try {
+      final raw = _prefs.getString('orders_json');
+      if (raw != null) {
+        final list = jsonDecode(raw) as List<dynamic>;
+        _orders.addAll(
+          list.map((e) => Order.fromJson(e as Map<String, dynamic>)),
+        );
+      }
+    } catch (_) {
+      // повреждённые данные игнорируем
+    }
+  }
 
   List<Order> get orders => List.unmodifiable(_orders);
   int get points => _points;
@@ -34,26 +49,6 @@ class OrdersModel extends ChangeNotifier {
     final start = levels[_levelIndex].$2;
     final end = levels[_levelIndex + 1].$2;
     return (_lifetime - start) / (end - start);
-  }
-
-  Future<void> load() async {
-    if (_loaded) return;
-    _loaded = true;
-    try {
-      final prefs = SharedPreferencesAsync();
-      _points = await prefs.getInt('loyalty_points') ?? 0;
-      _lifetime = await prefs.getInt('loyalty_lifetime') ?? 0;
-      final raw = await prefs.getString('orders_json');
-      if (raw != null) {
-        final list = jsonDecode(raw) as List<dynamic>;
-        _orders
-          ..clear()
-          ..addAll(list.map((e) => Order.fromJson(e as Map<String, dynamic>)));
-      }
-    } catch (_) {
-      // повреждённые данные игнорируем
-    }
-    notifyListeners();
   }
 
   Future<Order> place({
@@ -90,10 +85,9 @@ class OrdersModel extends ChangeNotifier {
     _lifetime += earned;
     notifyListeners();
 
-    final prefs = SharedPreferencesAsync();
-    await prefs.setInt('loyalty_points', _points);
-    await prefs.setInt('loyalty_lifetime', _lifetime);
-    await prefs.setString(
+    await _prefs.setInt('loyalty_points', _points);
+    await _prefs.setInt('loyalty_lifetime', _lifetime);
+    await _prefs.setString(
       'orders_json',
       jsonEncode(_orders.map((o) => o.toJson()).toList()),
     );
@@ -101,5 +95,3 @@ class OrdersModel extends ChangeNotifier {
     return order;
   }
 }
-
-final orders = OrdersModel();

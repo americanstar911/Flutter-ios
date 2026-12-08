@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../state/app_settings.dart';
-import '../state/cart_model.dart';
-import '../state/orders_model.dart';
+import '../providers/cart_provider.dart';
 import 'cart_screen.dart';
 import 'favorites_tab.dart';
 import 'feed_tab.dart';
@@ -19,14 +18,7 @@ class RootScreen extends StatefulWidget {
 class _RootScreenState extends State<RootScreen> {
   int index = 0;
 
-  static const titles = ['Maison Margiela', 'Favorites', 'Profile'];
-
-  @override
-  void initState() {
-    super.initState();
-    orders.load();
-    appSettings.load();
-  }
+  static const titles = ['Footwear', 'Favorites', 'Profile'];
 
   @override
   Widget build(BuildContext context) {
@@ -44,23 +36,7 @@ class _RootScreenState extends State<RootScreen> {
               ),
             ),
           ),
-          ListenableBuilder(
-            listenable: cart,
-            builder: (context, _) => IconButton(
-              tooltip: 'Cart',
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const CartScreen()),
-              ),
-              icon: Badge(
-                isLabelVisible: cart.count > 0,
-                label: Text('${cart.count}'),
-                backgroundColor: Colors.black,
-                textColor: Colors.white,
-                child: const Icon(Icons.shopping_bag_outlined),
-              ),
-            ),
-          ),
+          const CartButton(),
         ],
       ),
       // IndexedStack сохраняет состояние вкладок при переключении
@@ -71,9 +47,6 @@ class _RootScreenState extends State<RootScreen> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: index,
         onTap: (i) => setState(() => index = i),
-        backgroundColor: Colors.white,
-        selectedItemColor: Colors.black,
-        unselectedItemColor: Colors.black45,
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.view_list_outlined),
@@ -88,6 +61,30 @@ class _RootScreenState extends State<RootScreen> {
             label: 'Profile',
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Иконка корзины с бейджем. context.watch перестраивает только эту кнопку,
+/// когда на любом другом экране меняется корзина.
+class CartButton extends StatelessWidget {
+  const CartButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final count = context.watch<CartProvider>().count;
+
+    return IconButton(
+      tooltip: 'Cart',
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const CartScreen()),
+      ),
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text('$count'),
+        child: const Icon(Icons.shopping_bag_outlined),
       ),
     );
   }

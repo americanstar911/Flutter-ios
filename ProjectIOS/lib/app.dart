@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'providers/cart_provider.dart';
+import 'providers/favorites_provider.dart';
+import 'providers/orders_provider.dart';
+import 'providers/settings_provider.dart';
+import 'providers/user_provider.dart';
+import 'screens/registration_screen.dart';
+import 'screens/root_screen.dart';
+import 'theme/app_theme.dart';
+
+/// Все глобальные состояния (store) создаются здесь один раз
+/// и доступны любому экрану через context.watch / context.read.
+Widget createApp(SharedPreferences prefs) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => UserProvider(prefs)),
+      ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
+      ChangeNotifierProvider(create: (_) => CartProvider()),
+      ChangeNotifierProvider(create: (_) => FavoritesProvider()),
+      ChangeNotifierProvider(create: (_) => OrdersProvider(prefs)),
+    ],
+    child: const StoreApp(),
+  );
+}
+
+class StoreApp extends StatelessWidget {
+  const StoreApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // read, а не watch: стартовый экран выбирается один раз
+    final isRegistered = context.read<UserProvider>().isRegistered;
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Footwear',
+      theme: buildTheme(Brightness.light),
+      home: isRegistered ? const RootScreen() : const RegistrationScreen(),
+    );
+  }
+}

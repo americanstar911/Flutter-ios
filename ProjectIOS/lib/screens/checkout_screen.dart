@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
 
 import '../models/delivery.dart';
 import '../models/order.dart';
-import '../state/cart_model.dart';
-import '../state/orders_model.dart';
+import '../providers/cart_provider.dart';
+import '../providers/orders_provider.dart';
+import '../providers/user_provider.dart';
 import 'order_success_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -18,11 +19,17 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final formKey = GlobalKey<FormState>();
-  final nameCtrl = TextEditingController();
-  final phoneCtrl = TextEditingController();
-  final cityCtrl = TextEditingController();
-  final streetCtrl = TextEditingController();
-  final aptCtrl = TextEditingController();
+  // Поля заполняются сохранёнными данными прошлого заказа
+  late final user = context.read<UserProvider>();
+  late final nameCtrl = TextEditingController(text: user.deliveryField('name'));
+  late final phoneCtrl = TextEditingController(
+    text: user.deliveryField('phone'),
+  );
+  late final cityCtrl = TextEditingController(text: user.deliveryField('city'));
+  late final streetCtrl = TextEditingController(
+    text: user.deliveryField('street'),
+  );
+  late final aptCtrl = TextEditingController(text: user.deliveryField('apt'));
 
   int methodIndex = 0;
   int pickupPointIndex = 0;
@@ -31,43 +38,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   bool placing = false;
 
   DeliveryMethod get method => deliveryMethods[methodIndex];
-  int get deliveryPrice => method.priceFor(cart.subtotal);
-  int get pointsUsed => usePoints ? math.min(orders.points, cart.subtotal) : 0;
-  int get total => cart.subtotal + deliveryPrice - pointsUsed;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSaved();
-  }
-
-  Future<void> _loadSaved() async {
-    final prefs = SharedPreferencesAsync();
-    final name =
-        await prefs.getString('addr_name') ??
-        await prefs.getString('profile_name');
-    final phone = await prefs.getString('addr_phone');
-    final city = await prefs.getString('addr_city');
-    final street = await prefs.getString('addr_street');
-    final apt = await prefs.getString('addr_apt');
-    if (!mounted) return;
-    nameCtrl.text = name ?? '';
-    phoneCtrl.text = phone ?? '';
-    cityCtrl.text = city ?? '';
-    streetCtrl.text = street ?? '';
-    aptCtrl.text = apt ?? '';
-  }
-
-  Future<void> _saveDetails() async {
-    final prefs = SharedPreferencesAsync();
-    await prefs.setString('addr_name', nameCtrl.text.trim());
-    await prefs.setString('addr_phone', phoneCtrl.text.trim());
-    if (!method.isPickup) {
-      await prefs.setString('addr_city', cityCtrl.text.trim());
-      await prefs.setString('addr_street', streetCtrl.text.trim());
-      await prefs.setString('addr_apt', aptCtrl.text.trim());
-    }
-  }
 
   @override
   void dispose() {
@@ -79,10 +49,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.dispose();
   }
 
-  Future<void> submit() async {
+  Future<void> submit(int deliveryPrice, int pointsUsed) async {
     if (!formKey.currentState!.validate()) return;
     setState(() => placing = true);
 
+    final cart = context.read<CartProvider>();
     final m = method;
     final apt = aptCtrl.text.trim();
     final addressText = m.isPickup
@@ -93,7 +64,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             if (apt.isNotEmpty) apt,
           ].join(', ');
 
-    if (saveDetails) await _saveDetails();
+    if (saveDetails) {
+      await user.saveDelivery({
+        'name': nameCtrl.text.trim(),
+        'phone': phoneCtrl.text.trim(),
+        if (!m.isPickup) ...{
+          'city': cityCtrl.text.trim(),
+          'street': streetCtrl.text.trim(),
+          'apt': apt,
+        },
+      });
+    }
+    if (!mounted) return;
 
     final lines = [
       for (final i in cart.items)
@@ -105,7 +87,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
     ];
 
-    final order = await orders.place(
+    final order = await context.read<OrdersProvider>().place(
       lines: lines,
       delivery: m.name,
       deliveryPrice: deliveryPrice,
@@ -143,10 +125,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       child: TextFormField(
         controller: controller,
         keyboardType: type,
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-        ),
+        decoration: InputDecoration(labelText: label),
         validator: validator,
       ),
     );
@@ -176,6 +155,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final m = method;
+    final cart = context.watch<CartProvider>();
+    final points = context.watch<OrdersProvider>().points;
+    final deliveryPrice = m.priceFor(cart.subtotal);
+    final pointsUsed = usePoints ? math.min(points, cart.subtotal) : 0;
+    final total = cart.subtotal + deliveryPrice - pointsUsed;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Checkout')),
@@ -249,16 +234,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Save details for next time'),
                     value: saveDetails,
-                    activeThumbColor: Colors.black,
                     onChanged: (v) => setState(() => saveDetails = v),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('Use loyalty points (${orders.points})'),
+                    title: Text('Use loyalty points ($points)'),
                     subtitle: const Text('1 point = \$1 discount'),
                     value: usePoints,
-                    activeThumbColor: Colors.black,
-                    onChanged: orders.points == 0
+                    onChanged: points == 0
                         ? null
                         : (v) => setState(() => usePoints = v),
                   ),
@@ -274,16 +257,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   Text(
                     '${m.etaLabel()}  ·  you will earn '
                     '${(total * 0.05).floor()} points',
-                    style: const TextStyle(fontSize: 12, color: Colors.black54),
+                    style: TextStyle(fontSize: 12, color: muted),
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: placing ? null : submit,
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
+                      onPressed: placing
+                          ? null
+                          : () => submit(deliveryPrice, pointsUsed),
                       child: Text(placing ? 'Placing order...' : 'Place order'),
                     ),
                   ),
@@ -314,6 +296,8 @@ class _ChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
@@ -322,7 +306,7 @@ class _ChoiceTile extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             border: Border.all(
-              color: selected ? Colors.black : Colors.black26,
+              color: selected ? colors.onSurface : colors.outline,
               width: selected ? 2 : 1,
             ),
           ),
@@ -343,9 +327,9 @@ class _ChoiceTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Colors.black54,
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ],
