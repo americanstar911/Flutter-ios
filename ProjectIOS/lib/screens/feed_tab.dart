@@ -33,15 +33,6 @@ class _FeedTabState extends State<FeedTab> {
                     ChoiceChip(
                       label: Text(c),
                       selected: selected == c,
-                      showCheckmark: false,
-                      backgroundColor: Colors.white,
-                      selectedColor: Colors.black,
-                      surfaceTintColor: Colors.transparent,
-                      side: const BorderSide(color: Colors.black26),
-                      shape: const RoundedRectangleBorder(),
-                      labelStyle: TextStyle(
-                        color: selected == c ? Colors.white : Colors.black,
-                      ),
                       onSelected: (_) => setState(() => selected = c),
                     ),
                 ],

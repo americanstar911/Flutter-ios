@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/delivery.dart';
 import '../models/order.dart';
-import '../state/app_settings.dart';
+import '../providers/settings_provider.dart';
 
 class TrackingScreen extends StatefulWidget {
   final Order order;
@@ -32,7 +33,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
 
     if (step != lastStep) {
       lastStep = step;
-      if (appSettings.notifications) {
+      if (context.read<SettingsProvider>().notifications) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
@@ -60,6 +61,8 @@ class _TrackingScreenState extends State<TrackingScreen> {
     final now = DateTime.now();
     final current = order.stepAt(now);
     final finished = order.isFinishedAt(now);
+    final colors = Theme.of(context).colorScheme;
+    final muted = TextStyle(color: colors.onSurfaceVariant);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Tracking')),
@@ -85,7 +88,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                   order.isPickup
                       ? 'Ready by ${formatDay(order.eta)}'
                       : 'Estimated arrival: ${formatDay(order.eta)}',
-                  style: const TextStyle(color: Colors.black54),
+                  style: muted,
                 ),
                 const SizedBox(height: 24),
                 for (var i = 0; i < order.steps.length; i++)
@@ -100,15 +103,17 @@ class _TrackingScreenState extends State<TrackingScreen> {
                                 : i == current
                                 ? Icons.radio_button_checked
                                 : Icons.radio_button_unchecked,
-                            color: i <= current ? Colors.black : Colors.black26,
+                            color: i <= current
+                                ? colors.onSurface
+                                : colors.outline,
                           ),
                           if (i < order.steps.length - 1)
                             Container(
                               width: 2,
                               height: 32,
                               color: i < current
-                                  ? Colors.black
-                                  : Colors.black12,
+                                  ? colors.onSurface
+                                  : colors.outlineVariant,
                             ),
                         ],
                       ),
@@ -121,7 +126,9 @@ class _TrackingScreenState extends State<TrackingScreen> {
                             fontWeight: i == current
                                 ? FontWeight.w700
                                 : FontWeight.w400,
-                            color: i <= current ? Colors.black : Colors.black45,
+                            color: i <= current
+                                ? colors.onSurface
+                                : colors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -143,7 +150,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 Text(
                   'Demo mode: the status advances every '
                   '${Order.stepSeconds} seconds.',
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  style: muted.copyWith(fontSize: 12),
                 ),
               ],
             ),

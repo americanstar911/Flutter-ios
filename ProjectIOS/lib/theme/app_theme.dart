@@ -7,18 +7,19 @@ ThemeData buildTheme(Brightness brightness) {
   final fg = isDark ? Colors.white : Colors.black;
   final bg = isDark ? const Color(0xFF121212) : Colors.white;
 
-  final scheme = ColorScheme.fromSeed(
-    seedColor: Colors.black,
-    brightness: brightness,
-  ).copyWith(
-    primary: fg,
-    onPrimary: bg,
-    surface: bg,
-    onSurface: fg,
-    onSurfaceVariant: fg.withValues(alpha: 0.6),
-    outline: fg.withValues(alpha: 0.26),
-    outlineVariant: fg.withValues(alpha: 0.12),
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: Colors.black,
+        brightness: brightness,
+      ).copyWith(
+        primary: fg,
+        onPrimary: bg,
+        surface: bg,
+        onSurface: fg,
+        onSurfaceVariant: fg.withValues(alpha: 0.6),
+        outline: fg.withValues(alpha: 0.26),
+        outlineVariant: fg.withValues(alpha: 0.12),
+      );
 
   const square = RoundedRectangleBorder();
   const buttonPadding = EdgeInsets.symmetric(vertical: 16);
