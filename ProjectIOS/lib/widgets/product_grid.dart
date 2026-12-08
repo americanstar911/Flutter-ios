@@ -7,7 +7,10 @@ import 'product_card.dart';
 class ProductGrid extends StatelessWidget {
   final List<Product> items;
 
-  const ProductGrid({super.key, required this.items});
+  /// Префикс для тегов Hero: 'feed' или 'favorites'.
+  final String heroPrefix;
+
+  const ProductGrid({super.key, required this.items, required this.heroPrefix});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,7 @@ class ProductGrid extends StatelessWidget {
             for (final p in items)
               SizedBox(
                 width: cardWidth,
-                child: ProductCard(product: p),
+                child: ProductCard(product: p, heroTag: '$heroPrefix-${p.id}'),
               ),
           ],
         );

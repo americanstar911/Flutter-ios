@@ -10,7 +10,11 @@ import 'product_image.dart';
 class ProductCard extends StatelessWidget {
   final Product product;
 
-  const ProductCard({super.key, required this.product});
+  /// Уникальный тег Hero. Один товар может быть сразу в ленте и в избранном,
+  /// а два Hero с одинаковым тегом на одном экране роняют приложение.
+  final String heroTag;
+
+  const ProductCard({super.key, required this.product, required this.heroTag});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +22,7 @@ class ProductCard extends StatelessWidget {
 
     return Card(
       child: InkWell(
-        onTap: () => openDetail(context, product),
+        onTap: () => openDetail(context, product, heroTag),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -29,7 +33,7 @@ class ProductCard extends StatelessWidget {
                 children: [
                   // Тот же tag на экране деталей: картинка "перелетает"
                   Hero(
-                    tag: 'product-${product.id}',
+                    tag: heroTag,
                     child: ProductImage(url: product.thumbnail),
                   ),
                   Positioned(

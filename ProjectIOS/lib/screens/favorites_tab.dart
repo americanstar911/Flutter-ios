@@ -22,7 +22,7 @@ class FavoritesTab extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 1100),
           child: Align(
             alignment: Alignment.topLeft,
-            child: ProductGrid(items: items),
+            child: ProductGrid(items: items, heroPrefix: 'favorites'),
           ),
         ),
       ),
