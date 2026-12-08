@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../models/cart_item.dart';
 import '../models/delivery.dart';
 import '../providers/cart_provider.dart';
+import '../utils/format.dart';
+import '../widgets/product_image.dart';
 import 'checkout_screen.dart';
 
 class CartScreen extends StatelessWidget {
@@ -44,7 +46,7 @@ class CartScreen extends StatelessWidget {
                     children: [
                       Text(
                         remaining > 0
-                            ? 'Add \$$remaining more for free courier delivery'
+                            ? 'Add ${formatPrice(remaining)} more for free courier delivery'
                             : 'Free courier delivery unlocked',
                         style: const TextStyle(fontSize: 12),
                       ),
@@ -59,7 +61,7 @@ class CartScreen extends StatelessWidget {
                         children: [
                           const Text('Subtotal'),
                           Text(
-                            '\$${cart.subtotal}',
+                            formatPrice(cart.subtotal),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -105,19 +107,14 @@ class _CartRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Image.asset(
-          item.product.imagePath,
-          width: 64,
-          height: 96,
-          fit: BoxFit.cover,
-        ),
+        ProductImage(url: item.product.thumbnail, width: 64, height: 64),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.product.name.toUpperCase(),
+                item.product.title.toUpperCase(),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -126,7 +123,7 @@ class _CartRow extends StatelessWidget {
               const SizedBox(height: 4),
               Text('Size ${item.size}', style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 4),
-              Text('\$${item.total}'),
+              Text(formatPrice(item.total)),
               const SizedBox(height: 4),
               Row(
                 children: [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/orders_provider.dart';
+import '../utils/format.dart';
 import 'tracking_screen.dart';
 
 class OrdersScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class OrdersScreen extends StatelessWidget {
             children: [
               for (final o in list)
                 ExpansionTile(
-                  title: Text('${o.id}  •  \$${o.total}'),
+                  title: Text('${o.id}  •  ${formatPrice(o.total)}'),
                   subtitle: Text('${o.dateLabel}  •  ${o.statusAt(now)}'),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   expandedAlignment: Alignment.centerLeft,
@@ -42,7 +43,7 @@ class OrdersScreen extends StatelessWidget {
                                 '${l.name} (size ${l.size}) x${l.quantity}',
                               ),
                             ),
-                            Text('\$${l.price * l.quantity}'),
+                            Text(formatPrice(l.price * l.quantity)),
                           ],
                         ),
                       ),

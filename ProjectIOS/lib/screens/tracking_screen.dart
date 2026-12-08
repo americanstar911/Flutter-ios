@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/delivery.dart';
 import '../models/order.dart';
 import '../providers/settings_provider.dart';
+import '../utils/format.dart';
 
 class TrackingScreen extends StatefulWidget {
   final Order order;
@@ -145,7 +145,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                   Text('Contact: ${order.contact}'),
                 ],
                 const SizedBox(height: 4),
-                Text('Total: \$${order.total}'),
+                Text('Total: ${formatPrice(order.total)}'),
                 const SizedBox(height: 16),
                 Text(
                   'Demo mode: the status advances every '

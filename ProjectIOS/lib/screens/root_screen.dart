@@ -6,7 +6,6 @@ import 'cart_screen.dart';
 import 'favorites_tab.dart';
 import 'feed_tab.dart';
 import 'profile_tab.dart';
-import 'smart_catalog_screen.dart';
 
 class RootScreen extends StatefulWidget {
   const RootScreen({super.key});
@@ -23,22 +22,7 @@ class _RootScreenState extends State<RootScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(titles[index]),
-        actions: [
-          IconButton(
-            tooltip: 'Smart catalog',
-            icon: const Icon(Icons.grid_view),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => const SmartCatalogScreen(),
-              ),
-            ),
-          ),
-          const CartButton(),
-        ],
-      ),
+      appBar: AppBar(title: Text(titles[index]), actions: const [CartButton()]),
       // IndexedStack сохраняет состояние вкладок при переключении
       body: IndexedStack(
         index: index,

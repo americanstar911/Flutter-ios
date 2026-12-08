@@ -8,6 +8,7 @@ import '../models/order.dart';
 import '../providers/cart_provider.dart';
 import '../providers/orders_provider.dart';
 import '../providers/user_provider.dart';
+import '../utils/format.dart';
 import 'order_success_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -80,7 +81,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final lines = [
       for (final i in cart.items)
         OrderLine(
-          name: i.product.name,
+          name: i.product.title,
           size: i.size,
           quantity: i.quantity,
           price: i.product.price,
@@ -158,7 +159,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final cart = context.watch<CartProvider>();
     final points = context.watch<OrdersProvider>().points;
     final deliveryPrice = m.priceFor(cart.subtotal);
-    final pointsUsed = usePoints ? math.min(points, cart.subtotal) : 0;
+    final pointsUsed = usePoints ? math.min(points, cart.subtotal.floor()) : 0;
     final total = cart.subtotal + deliveryPrice - pointsUsed;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
@@ -246,13 +247,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         : (v) => setState(() => usePoints = v),
                   ),
                   const Divider(height: 32),
-                  _row('Subtotal', '\$${cart.subtotal}'),
+                  _row('Subtotal', formatPrice(cart.subtotal)),
                   _row(
                     'Delivery',
                     deliveryPrice == 0 ? 'Free' : '\$$deliveryPrice',
                   ),
                   if (pointsUsed > 0) _row('Points', '-\$$pointsUsed'),
-                  _row('Total', '\$$total', bold: true),
+                  _row('Total', formatPrice(total), bold: true),
                   const SizedBox(height: 4),
                   Text(
                     '${m.etaLabel()}  ·  you will earn '

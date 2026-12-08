@@ -1,23 +1,25 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/products.dart';
 import '../models/product.dart';
 
 class FavoritesProvider extends ChangeNotifier {
-  final Set<String> _ids = {};
+  final List<Product> _items = [];
 
-  bool isFavorite(Product p) => _ids.contains(p.id);
+  List<Product> get items => List.unmodifiable(_items);
 
-  List<Product> get items =>
-      products.where((p) => _ids.contains(p.id)).toList();
+  bool isFavorite(Product p) => _items.any((i) => i.id == p.id);
 
   void toggle(Product p) {
-    if (!_ids.remove(p.id)) _ids.add(p.id);
+    if (isFavorite(p)) {
+      _items.removeWhere((i) => i.id == p.id);
+    } else {
+      _items.add(p);
+    }
     notifyListeners();
   }
 
   void clear() {
-    _ids.clear();
+    _items.clear();
     notifyListeners();
   }
 }

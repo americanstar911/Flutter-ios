@@ -2,7 +2,7 @@ class OrderLine {
   final String name;
   final String size;
   final int quantity;
-  final int price;
+  final double price;
 
   const OrderLine({
     required this.name,
@@ -21,8 +21,8 @@ class OrderLine {
   factory OrderLine.fromJson(Map<String, dynamic> j) => OrderLine(
     name: j['name'] as String,
     size: j['size'] as String,
-    quantity: j['quantity'] as int,
-    price: j['price'] as int,
+    quantity: (j['quantity'] as num).toInt(),
+    price: (j['price'] as num).toDouble(),
   );
 }
 
@@ -36,7 +36,7 @@ class Order {
   final String delivery;
   final int deliveryPrice;
   final int discount;
-  final int total;
+  final double total;
   final int pointsEarned;
   final String address;
   final String contact;
@@ -109,7 +109,7 @@ class Order {
       delivery: j['delivery'] as String,
       deliveryPrice: j['deliveryPrice'] as int,
       discount: j['discount'] as int,
-      total: j['total'] as int,
+      total: (j['total'] as num).toDouble(),
       pointsEarned: j['pointsEarned'] as int,
       address: j['address'] as String,
       // поля ниже могут отсутствовать в старых сохранённых заказах

@@ -1,22 +1,6 @@
-const freeDeliveryFrom = 2000;
+import '../utils/format.dart';
 
-String formatDay(DateTime d) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${d.day} ${months[d.month - 1]}';
-}
+const freeDeliveryFrom = 300;
 
 class DeliveryMethod {
   final String name;
@@ -35,7 +19,7 @@ class DeliveryMethod {
     this.freeOverThreshold = false,
   });
 
-  int priceFor(int subtotal) =>
+  int priceFor(double subtotal) =>
       freeOverThreshold && subtotal >= freeDeliveryFrom ? 0 : price;
 
   String etaLabel() {
