@@ -41,11 +41,16 @@ class StoreApp extends StatelessWidget {
   Widget build(BuildContext context) {
     // read, а не watch: стартовый экран выбирается один раз
     final isRegistered = context.read<UserProvider>().isRegistered;
+    // watch: при смене темы MaterialApp перестраивается.
+    // Значение уже прочитано с диска в main(), поэтому нет "мигания" темы.
+    final themeMode = context.watch<SettingsProvider>().themeMode;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Footwear',
       theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: themeMode,
       // Чтобы в Chrome список можно было тянуть мышью (pull-to-refresh)
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         dragDevices: PointerDeviceKind.values.toSet(),
