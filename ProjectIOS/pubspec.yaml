@@ -1,5 +1,5 @@
-name: lab5
-description: "Footwear Store - LAB 5 and Capstone Milestone 1"
+name: footwear_store
+description: "Footwear store - Flutter final project (Provider, REST API, offline storage)"
 publish_to: 'none'
 version: 1.0.0+1
 
