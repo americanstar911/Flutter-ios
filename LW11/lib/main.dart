@@ -6,8 +6,6 @@ import 'storage_keys.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // read the saved theme before runApp, so there is no white flash
   final prefs = await SharedPreferences.getInstance();
   final bool isDark = prefs.getBool(darkModeKey) ?? false;
 
