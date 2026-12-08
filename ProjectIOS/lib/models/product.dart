@@ -1,43 +1,37 @@
-/// Товар из REST API dummyjson.com.
+/// Товар каталога Maison Margiela. Приходит из REST API (api/products.json).
 class Product {
-  final int id;
-  final String title;
-  final String brand;
+  final String id;
+  final String name;
   final String category;
+  final String image;
   final double price;
   final double rating;
   final String description;
-  final String thumbnail;
-  final List<String> images;
   final List<String> tags;
 
   const Product({
     required this.id,
-    required this.title,
-    required this.brand,
+    required this.name,
     required this.category,
+    required this.image,
     required this.price,
     required this.rating,
     required this.description,
-    required this.thumbnail,
-    required this.images,
     required this.tags,
   });
 
-  /// Безопасный разбор JSON: числа приходят то как int, то как double,
-  /// поэтому сначала `as num`, потом toDouble(). Для необязательных полей
-  /// есть значения по умолчанию.
+  /// Безопасный разбор JSON: число может прийти как int (1050) или double
+  /// (1050.5), поэтому сначала `as num`, потом toDouble(). Для необязательных
+  /// полей есть значения по умолчанию.
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
-      id: (json['id'] as num).toInt(),
-      title: json['title'] as String? ?? 'No title',
-      brand: json['brand'] as String? ?? '',
+      id: json['id'] as String,
+      name: json['name'] as String? ?? 'No name',
       category: json['category'] as String? ?? '',
+      image: json['image'] as String? ?? '',
       price: (json['price'] as num).toDouble(),
       rating: (json['rating'] as num? ?? 0).toDouble(),
       description: json['description'] as String? ?? '',
-      thumbnail: json['thumbnail'] as String? ?? '',
-      images: List<String>.from(json['images'] as List<dynamic>? ?? const []),
       tags: List<String>.from(json['tags'] as List<dynamic>? ?? const []),
     );
   }
@@ -45,19 +39,15 @@ class Product {
   /// Нужен, чтобы сохранять корзину и избранное на диск.
   Map<String, dynamic> toJson() => {
     'id': id,
-    'title': title,
-    'brand': brand,
+    'name': name,
     'category': category,
+    'image': image,
     'price': price,
     'rating': rating,
     'description': description,
-    'thumbnail': thumbnail,
-    'images': images,
     'tags': tags,
   };
 
-  String get categoryLabel => category == 'womens-shoes' ? 'WOMEN' : 'MEN';
-
-  /// Для карусели: все фото, а если их нет — хотя бы превью.
-  List<String> get gallery => images.isEmpty ? [thumbnail] : images;
+  /// Фото лежат в приложении, из API приходит только имя файла.
+  String get imagePath => 'assets/images/$image';
 }

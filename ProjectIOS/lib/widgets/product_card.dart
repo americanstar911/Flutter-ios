@@ -7,6 +7,47 @@ import '../screens/detail_screen.dart';
 import '../utils/format.dart';
 import 'product_image.dart';
 
+/// Фото 2:3 с закладкой. Используется в сетке и на экране деталей.
+class ProductCover extends StatelessWidget {
+  final Product product;
+  final String heroTag;
+
+  const ProductCover({super.key, required this.product, required this.heroTag});
+
+  @override
+  Widget build(BuildContext context) {
+    final isFavorite = context.watch<FavoritesProvider>().isFavorite(product);
+
+    return AspectRatio(
+      aspectRatio: 2 / 3,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Тот же tag на экране деталей: картинка "перелетает"
+          Hero(
+            tag: heroTag,
+            child: ProductImage(product: product),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: IconButton(
+              tooltip: isFavorite ? 'Remove bookmark' : 'Bookmark product',
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.black,
+              ),
+              onPressed: () =>
+                  context.read<FavoritesProvider>().toggle(product),
+              icon: Icon(isFavorite ? Icons.bookmark : Icons.bookmark_border),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class ProductCard extends StatelessWidget {
   final Product product;
 
@@ -18,46 +59,20 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isFavorite = context.watch<FavoritesProvider>().isFavorite(product);
-
     return Card(
       child: InkWell(
         onTap: () => openDetail(context, product, heroTag),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: 1,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Тот же tag на экране деталей: картинка "перелетает"
-                  Hero(
-                    tag: heroTag,
-                    child: ProductImage(url: product.thumbnail),
-                  ),
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: IconButton(
-                      tooltip: isFavorite ? 'Remove bookmark' : 'Bookmark',
-                      onPressed: () =>
-                          context.read<FavoritesProvider>().toggle(product),
-                      icon: Icon(
-                        isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            ProductCover(product: product, heroTag: heroTag),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.title.toUpperCase(),
+                    product.name.toUpperCase(),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -75,12 +90,7 @@ class ProductCard extends StatelessWidget {
                           style: const TextStyle(fontSize: 13),
                         ),
                       ),
-                      const Icon(Icons.star, size: 14),
-                      const SizedBox(width: 2),
-                      Text(
-                        product.rating.toStringAsFixed(1),
-                        style: const TextStyle(fontSize: 12),
-                      ),
+                      const Icon(Icons.arrow_forward, size: 16),
                     ],
                   ),
                 ],

@@ -1,30 +1,33 @@
 import 'package:flutter/material.dart';
 
-/// Картинка из сети с заглушками на время загрузки и при ошибке.
+import '../models/product.dart';
+
+/// Фото товара из assets. Если файла нет — серая заглушка с иконкой.
 class ProductImage extends StatelessWidget {
-  final String url;
+  final Product product;
   final double? width;
   final double? height;
 
-  const ProductImage({super.key, required this.url, this.width, this.height});
+  const ProductImage({
+    super.key,
+    required this.product,
+    this.width,
+    this.height,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = ColoredBox(
-      color: Theme.of(context).colorScheme.outlineVariant,
-      child: SizedBox(width: width, height: height),
-    );
-
-    return Image.network(
-      url,
+    return Image.asset(
+      product.imagePath,
       width: width,
       height: height,
-      fit: BoxFit.contain,
-      loadingBuilder: (context, child, progress) =>
-          progress == null ? child : placeholder,
-      errorBuilder: (context, error, stackTrace) => Stack(
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => Container(
+        width: width,
+        height: height,
+        color: Theme.of(context).colorScheme.outlineVariant,
         alignment: Alignment.center,
-        children: [placeholder, const Icon(Icons.image_not_supported_outlined)],
+        child: const Icon(Icons.image_not_supported_outlined),
       ),
     );
   }

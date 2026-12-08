@@ -1,42 +1,22 @@
-import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:footwear_store/app.dart';
-import 'package:footwear_store/screens/cart_screen.dart';
-import 'package:footwear_store/screens/checkout_screen.dart';
-import 'package:footwear_store/screens/detail_screen.dart';
-import 'package:footwear_store/services/product_service.dart';
-import 'package:footwear_store/widgets/product_card.dart';
+import 'package:margiela_store/app.dart';
+import 'package:margiela_store/screens/cart_screen.dart';
+import 'package:margiela_store/screens/checkout_screen.dart';
+import 'package:margiela_store/screens/detail_screen.dart';
+import 'package:margiela_store/services/product_service.dart';
+import 'package:margiela_store/widgets/product_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Map<String, dynamic> shoe(int id, String category, num price) => {
-  'id': id,
-  'title': 'Shoe $id',
-  'brand': 'Brand',
-  'category': category,
-  'price': price,
-  'rating': 4,
-  'description': 'Nice shoe',
-  'thumbnail': 'https://example.com/$id.png',
-  'images': ['https://example.com/$id-1.png', 'https://example.com/$id-2.png'],
-  'tags': ['shoes'],
-};
-
+/// Фейковый сервер отдаёт настоящий api/products.json из репозитория.
 ProductService fakeService({bool fail = false}) => ProductService(
   client: MockClient((request) async {
     if (fail) return http.Response('oops', 500);
-    final women = request.url.path.contains('womens');
-    return http.Response(
-      jsonEncode({
-        'products': women
-            ? [shoe(3, 'womens-shoes', 59.5)]
-            : [shoe(1, 'mens-shoes', 100), shoe(2, 'mens-shoes', 80.99)],
-      }),
-      200,
-    );
+    return http.Response(File('api/products.json').readAsStringSync(), 200);
   }),
 );
 
@@ -46,7 +26,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(createApp(prefs, service: fakeService()));
     await tester.pumpAndSettle();
-    expect(find.byType(ProductCard), findsNWidgets(3));
+    expect(find.byType(ProductCard), findsNWidgets(3)); // TABI
     await tester.tap(find.byType(ProductCard).first);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('38'));
@@ -62,7 +42,7 @@ void main() {
     await tester.tap(find.byTooltip('Cart'));
     await tester.pumpAndSettle();
     expect(find.byType(CartScreen), findsOneWidget);
-    expect(find.text('\$100.00'), findsNWidgets(2));
+    expect(find.text('\$1050'), findsNWidgets(2)); // товар + subtotal
     await tester.tap(find.text('Continue to delivery'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckoutScreen), findsOneWidget);
@@ -82,7 +62,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(createApp(prefs, service: fakeService()));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Bookmark').first);
+    await tester.tap(find.byTooltip('Bookmark product').first);
     await tester.tap(find.byType(ProductCard).first);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('40'));
@@ -140,9 +120,10 @@ void main() {
       await tester.pumpWidget(createApp(prefs, service: fakeService()));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.byType(ProductCard).first);
+      // карточка 2:3 выше экрана в landscape — тапаем по названию
+      await tester.ensureVisible(find.text('TABI BABOUCHES'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(ProductCard).first);
+      await tester.tap(find.text('TABI BABOUCHES'));
       await tester.pumpAndSettle();
       final detailList = find.descendant(
         of: find.byType(DetailScreen),

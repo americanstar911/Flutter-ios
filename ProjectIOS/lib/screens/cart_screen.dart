@@ -107,14 +107,14 @@ class _CartRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ProductImage(url: item.product.thumbnail, width: 64, height: 64),
+        ProductImage(product: item.product, width: 64, height: 96),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.product.title.toUpperCase(),
+                item.product.name.toUpperCase(),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,

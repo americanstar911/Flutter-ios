@@ -1,4 +1,6 @@
-String formatPrice(num value) => '\$${value.toStringAsFixed(2)}';
+/// $1050 для целых цен, $1050.50 — если есть копейки.
+String formatPrice(num value) =>
+    value % 1 == 0 ? '\$${value.toInt()}' : '\$${value.toStringAsFixed(2)}';
 
 String formatDay(DateTime d) {
   const months = [
