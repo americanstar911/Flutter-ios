@@ -103,6 +103,11 @@ class ProfileTab extends StatelessWidget {
         ),
         const Divider(),
         SwitchListTile(
+          title: const Text('Dark mode'),
+          value: settings.darkMode,
+          onChanged: context.read<SettingsProvider>().setDarkMode,
+        ),
+        SwitchListTile(
           title: const Text('Notifications'),
           subtitle: const Text('Pop-ups: added to cart, order status'),
           value: settings.notifications,

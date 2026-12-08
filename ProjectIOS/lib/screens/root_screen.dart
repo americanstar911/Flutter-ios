@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/cart_provider.dart';
+import '../providers/settings_provider.dart';
 import 'cart_screen.dart';
 import 'favorites_tab.dart';
 import 'feed_tab.dart';
@@ -21,8 +22,21 @@ class _RootScreenState extends State<RootScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final darkMode = context.watch<SettingsProvider>().darkMode;
+
     return Scaffold(
-      appBar: AppBar(title: Text(titles[index]), actions: const [CartButton()]),
+      appBar: AppBar(
+        title: Text(titles[index]),
+        actions: [
+          IconButton(
+            tooltip: darkMode ? 'Light mode' : 'Dark mode',
+            icon: Icon(darkMode ? Icons.light_mode : Icons.dark_mode_outlined),
+            onPressed: () =>
+                context.read<SettingsProvider>().setDarkMode(!darkMode),
+          ),
+          const CartButton(),
+        ],
+      ),
       // IndexedStack сохраняет состояние вкладок при переключении
       body: IndexedStack(
         index: index,
