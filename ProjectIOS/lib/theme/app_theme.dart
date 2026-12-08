@@ -22,7 +22,7 @@ ThemeData buildTheme(Brightness brightness) {
       );
 
   const square = RoundedRectangleBorder();
-  const buttonPadding = EdgeInsets.symmetric(vertical: 16);
+  const buttonPadding = EdgeInsets.symmetric(horizontal: 24, vertical: 16);
 
   return ThemeData(
     useMaterial3: true,
