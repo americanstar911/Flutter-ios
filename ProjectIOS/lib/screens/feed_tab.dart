@@ -61,7 +61,7 @@ class _FeedTabState extends State<FeedTab> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  ProductGrid(items: items),
+                  ProductGrid(items: items, heroPrefix: 'feed'),
                 ],
               ),
             ),

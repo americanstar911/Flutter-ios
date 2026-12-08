@@ -1,10 +1,37 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/cart_item.dart';
 import '../models/product.dart';
 
+/// Корзина. После каждого изменения сохраняется на диск в JSON,
+/// поэтому переживает закрытие приложения.
 class CartProvider extends ChangeNotifier {
+  static const _key = 'cart_json';
+
+  final SharedPreferences _prefs;
   final List<CartItem> _items = [];
+
+  CartProvider(this._prefs) {
+    try {
+      final raw = _prefs.getString(_key);
+      if (raw != null) {
+        final list = jsonDecode(raw) as List<dynamic>;
+        _items.addAll(
+          list.map((e) => CartItem.fromJson(e as Map<String, dynamic>)),
+        );
+      }
+    } catch (_) {
+      // повреждённые данные игнорируем
+    }
+  }
+
+  void _changed() {
+    notifyListeners();
+    _prefs.setString(_key, jsonEncode(_items.map((i) => i.toJson()).toList()));
+  }
 
   List<CartItem> get items => List.unmodifiable(_items);
   bool get isEmpty => _items.isEmpty;
@@ -20,12 +47,12 @@ class CartProvider extends ChangeNotifier {
     } else {
       _items[index].quantity++;
     }
-    notifyListeners();
+    _changed();
   }
 
   void increment(CartItem item) {
     item.quantity++;
-    notifyListeners();
+    _changed();
   }
 
   void decrement(CartItem item) {
@@ -34,16 +61,16 @@ class CartProvider extends ChangeNotifier {
     } else {
       _items.remove(item);
     }
-    notifyListeners();
+    _changed();
   }
 
   void remove(CartItem item) {
     _items.remove(item);
-    notifyListeners();
+    _changed();
   }
 
   void clear() {
     _items.clear();
-    notifyListeners();
+    _changed();
   }
 }

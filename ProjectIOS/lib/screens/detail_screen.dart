@@ -9,17 +9,20 @@ import '../utils/format.dart';
 import '../widgets/product_image.dart';
 import 'cart_screen.dart';
 
-void openDetail(BuildContext context, Product product) {
+void openDetail(BuildContext context, Product product, String heroTag) {
   Navigator.push(
     context,
-    MaterialPageRoute<void>(builder: (_) => DetailScreen(product: product)),
+    MaterialPageRoute<void>(
+      builder: (_) => DetailScreen(product: product, heroTag: heroTag),
+    ),
   );
 }
 
 class DetailScreen extends StatefulWidget {
   final Product product;
+  final String heroTag;
 
-  const DetailScreen({super.key, required this.product});
+  const DetailScreen({super.key, required this.product, required this.heroTag});
 
   @override
   State<DetailScreen> createState() => _DetailScreenState();
@@ -192,9 +195,7 @@ class _DetailScreenState extends State<DetailScreen> {
             onPageChanged: (i) => setState(() => page = i),
             itemBuilder: (context, i) {
               final image = ProductImage(url: images[i]);
-              return i == 0
-                  ? Hero(tag: 'product-${product.id}', child: image)
-                  : image;
+              return i == 0 ? Hero(tag: widget.heroTag, child: image) : image;
             },
           ),
           Positioned(
