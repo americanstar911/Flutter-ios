@@ -7,7 +7,7 @@ import '../models/order.dart';
 
 /// История заказов и программа лояльности. Хранится на диске в JSON.
 class OrdersProvider extends ChangeNotifier {
-  static const levels = [('Bronze', 0), ('Silver', 100), ('Gold', 300)];
+  static const levels = [('Bronze', 0), ('Silver', 20), ('Gold', 60)];
 
   final SharedPreferences _prefs;
   final List<Order> _orders = [];
@@ -56,7 +56,7 @@ class OrdersProvider extends ChangeNotifier {
     required String delivery,
     required int deliveryPrice,
     required int pointsUsed,
-    required int subtotal,
+    required double subtotal,
     required String address,
     required String contact,
     required bool isPickup,

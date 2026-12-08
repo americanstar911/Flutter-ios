@@ -9,7 +9,7 @@ class CartProvider extends ChangeNotifier {
   List<CartItem> get items => List.unmodifiable(_items);
   bool get isEmpty => _items.isEmpty;
   int get count => _items.fold(0, (sum, i) => sum + i.quantity);
-  int get subtotal => _items.fold(0, (sum, i) => sum + i.total);
+  double get subtotal => _items.fold(0, (sum, i) => sum + i.total);
 
   void add(Product product, String size) {
     final index = _items.indexWhere(

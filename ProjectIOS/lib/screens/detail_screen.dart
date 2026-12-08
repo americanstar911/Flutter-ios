@@ -5,24 +5,21 @@ import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../providers/settings_provider.dart';
-import '../widgets/cart_action_bar.dart';
-import '../widgets/product_cover.dart';
-import '../widgets/product_info.dart';
+import '../utils/format.dart';
+import '../widgets/product_image.dart';
 import 'cart_screen.dart';
 
-/// Navigator.push с передачей целого объекта через arguments.
 void openDetail(BuildContext context, Product product) {
   Navigator.push(
     context,
-    MaterialPageRoute<void>(
-      settings: RouteSettings(name: '/detail', arguments: product),
-      builder: (_) => const DetailScreen(),
-    ),
+    MaterialPageRoute<void>(builder: (_) => DetailScreen(product: product)),
   );
 }
 
 class DetailScreen extends StatefulWidget {
-  const DetailScreen({super.key});
+  final Product product;
+
+  const DetailScreen({super.key, required this.product});
 
   @override
   State<DetailScreen> createState() => _DetailScreenState();
@@ -30,97 +27,211 @@ class DetailScreen extends StatefulWidget {
 
 class _DetailScreenState extends State<DetailScreen> {
   static const sizes = ['36', '37', '38', '39', '40', '41', '42', '43', '44'];
+
+  final pageController = PageController();
+  int page = 0;
   String? size;
 
   @override
+  void dispose() {
+    pageController.dispose();
+    super.dispose();
+  }
+
+  void addToCart() {
+    final product = widget.product;
+    context.read<CartProvider>().add(product, size!);
+    if (!context.read<SettingsProvider>().notifications) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          persist: false,
+          content: Text('${product.title} (size $size) added'),
+          action: SnackBarAction(
+            label: 'CART',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const CartScreen()),
+            ),
+          ),
+        ),
+      );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final product = ModalRoute.of(context)!.settings.arguments as Product;
-    final favorites = context.watch<FavoritesProvider>();
+    final product = widget.product;
+    final isFavorite = context.watch<FavoritesProvider>().isFavorite(product);
+    final muted = TextStyle(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Details'),
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+        actions: [
+          IconButton(
+            tooltip: isFavorite ? 'Remove bookmark' : 'Bookmark',
+            onPressed: () => context.read<FavoritesProvider>().toggle(product),
+            icon: Icon(isFavorite ? Icons.bookmark : Icons.bookmark_border),
+          ),
+        ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ProductCover(
-                  imagePath: product.imagePath,
-                  isBookmarked: favorites.isFavorite(product),
-                  onBookmarkPressed: () =>
-                      context.read<FavoritesProvider>().toggle(product),
-                ),
-                const SizedBox(height: 20),
-                ProductInfo(product: product),
-                const SizedBox(height: 24),
-                const Text(
-                  'SELECT SIZE',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: ListView(
+            children: [
+              _carousel(product),
+              const SizedBox(height: 12),
+              _dots(product.gallery.length),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final s in sizes)
-                      ChoiceChip(
-                        label: Text(s),
-                        selected: size == s,
-                        onSelected: (_) => setState(() => size = s),
+                    Text(
+                      '${product.categoryLabel}  ·  ${product.brand}',
+                      style: muted.copyWith(fontSize: 12, letterSpacing: 2),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      product.title,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
                       ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(Icons.star, size: 18),
+                        const SizedBox(width: 4),
+                        Text(product.rating.toStringAsFixed(1)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      formatPrice(product.price),
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final tag in product.tags) Chip(label: Text(tag)),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'ABOUT THIS PRODUCT',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      product.description,
+                      style: const TextStyle(height: 1.6),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'SELECT SIZE',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final s in sizes)
+                          ChoiceChip(
+                            label: Text(s),
+                            selected: size == s,
+                            onSelected: (_) => setState(() => size = s),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back),
-                    label: const Text('Back to list'),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
-      bottomNavigationBar: CartActionBar(
-        onAddToCart: size == null
-            ? null
-            : () {
-                context.read<CartProvider>().add(product, size!);
-                if (!context.read<SettingsProvider>().notifications) return;
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(
-                      duration: const Duration(seconds: 2),
-                      persist: false,
-                      content: Text('${product.name} (size $size) added'),
-                      action: SnackBarAction(
-                        label: 'CART',
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const CartScreen(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-              },
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: FilledButton.icon(
+            onPressed: size == null ? null : addToCart,
+            icon: const Icon(Icons.shopping_bag_outlined),
+            label: Text(size == null ? 'Select a size' : 'Add to Cart'),
+          ),
+        ),
       ),
+    );
+  }
+
+  /// Карусель фото (PageView). Первая картинка — Hero с карточки ленты.
+  Widget _carousel(Product product) {
+    final images = product.gallery;
+
+    return SizedBox(
+      height: 320,
+      child: Stack(
+        children: [
+          PageView.builder(
+            controller: pageController,
+            itemCount: images.length,
+            onPageChanged: (i) => setState(() => page = i),
+            itemBuilder: (context, i) {
+              final image = ProductImage(url: images[i]);
+              return i == 0
+                  ? Hero(tag: 'product-${product.id}', child: image)
+                  : image;
+            },
+          ),
+          Positioned(
+            top: 12,
+            right: 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              color: Colors.black54,
+              child: Text(
+                '${page + 1} / ${images.length}',
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dots(int count) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < count; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            width: i == page ? 20 : 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: i == page ? colors.onSurface : colors.outline,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+      ],
     );
   }
 }

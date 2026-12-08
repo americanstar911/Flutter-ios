@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/delivery.dart';
 import '../models/order.dart';
+import '../utils/format.dart';
 import 'tracking_screen.dart';
 
 class OrderSuccessScreen extends StatelessWidget {
@@ -39,7 +39,7 @@ class OrderSuccessScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text('Order ${order.id}'),
-                Text('Total: \$${order.total}'),
+                Text('Total: ${formatPrice(order.total)}'),
                 Text('Delivery: ${order.delivery}'),
                 Text(where, textAlign: TextAlign.center),
                 Text(when),
