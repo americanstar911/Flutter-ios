@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 import 'product_card.dart';
 
-/// Товары в ряд: 2 колонки на узком экране, 3 на широком.
+/// 2 columns on narrow screens, 3 on wide ones.
 class ProductGrid extends StatelessWidget {
   final List<Product> items;
 
-  /// Префикс для тегов Hero: 'feed' или 'favorites'.
+  /// Hero tag prefix: 'feed' or 'favorites'.
   final String heroPrefix;
 
   const ProductGrid({super.key, required this.items, required this.heroPrefix});

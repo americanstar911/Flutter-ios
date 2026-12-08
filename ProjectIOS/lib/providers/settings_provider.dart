@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Настройки приложения. Значения читаются из SharedPreferences,
-/// который загружается в main() ещё до runApp().
+/// Theme and notification settings.
 class SettingsProvider extends ChangeNotifier {
   static const _notificationsKey = 'notifications';
   static const _darkModeKey = 'dark_mode';

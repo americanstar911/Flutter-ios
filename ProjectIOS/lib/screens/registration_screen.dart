@@ -140,7 +140,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Full Name
                     TextFormField(
                       controller: _nameController,
                       enabled: !_isSubmitting,
@@ -157,7 +156,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Email
                     TextFormField(
                       controller: _emailController,
                       enabled: !_isSubmitting,
@@ -183,7 +181,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Password
                     TextFormField(
                       controller: _passwordController,
                       enabled: !_isSubmitting,
@@ -211,7 +208,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Confirm Password
                     TextFormField(
                       key: _confirmKey,
                       controller: _confirmController,
@@ -235,7 +231,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // User Role
                     DropdownButtonFormField<String>(
                       initialValue: _role,
                       isExpanded: true,
@@ -264,7 +259,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Terms and Conditions
                     FormField<bool>(
                       initialValue: false,
                       validator: (value) {
@@ -315,7 +309,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Register button
                     FilledButton(
                       onPressed: _isSubmitting ? null : _register,
                       child: Text(_isSubmitting ? 'Saving...' : 'Register'),

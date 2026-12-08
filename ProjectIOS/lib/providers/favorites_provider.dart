@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/product.dart';
 
-/// Избранное. Хранит товары целиком, чтобы показывать их даже без сети.
+/// Favorite products, stored in full so they work offline.
 class FavoritesProvider extends ChangeNotifier {
   static const _key = 'favorites_json';
 
@@ -22,7 +22,7 @@ class FavoritesProvider extends ChangeNotifier {
         );
       }
     } catch (_) {
-      // повреждённые данные игнорируем
+      // Ignore corrupted saved data.
     }
   }
 

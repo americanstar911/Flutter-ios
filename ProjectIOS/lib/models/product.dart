@@ -1,4 +1,4 @@
-/// Товар каталога Maison Margiela. Приходит из REST API (api/products.json).
+/// Catalog product loaded from the REST API.
 class Product {
   final String id;
   final String name;
@@ -20,9 +20,7 @@ class Product {
     required this.tags,
   });
 
-  /// Безопасный разбор JSON: число может прийти как int (1050) или double
-  /// (1050.5), поэтому сначала `as num`, потом toDouble(). Для необязательных
-  /// полей есть значения по умолчанию.
+  /// Numbers may come as int or double, so cast to num first.
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
       id: json['id'] as String,
@@ -36,7 +34,6 @@ class Product {
     );
   }
 
-  /// Нужен, чтобы сохранять корзину и избранное на диск.
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -48,6 +45,6 @@ class Product {
     'tags': tags,
   };
 
-  /// Фото лежат в приложении, из API приходит только имя файла.
+  /// Photos are bundled; the API sends only the file name.
   String get imagePath => 'assets/images/$image';
 }

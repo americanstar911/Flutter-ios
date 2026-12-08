@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Профиль пользователя и сохранённые данные доставки.
+/// User profile and saved delivery details.
 class UserProvider extends ChangeNotifier {
   final SharedPreferences _prefs;
 
@@ -24,7 +24,7 @@ class UserProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Поле адреса из прошлого заказа: name, phone, city, street, apt.
+  /// Saved delivery field: name, phone, city, street or apt.
   String deliveryField(String field) =>
       _prefs.getString('addr_$field') ??
       (field == 'name' ? _prefs.getString('profile_name') ?? '' : '');

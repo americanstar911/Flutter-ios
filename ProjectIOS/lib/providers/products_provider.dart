@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../models/product.dart';
 import '../services/product_service.dart';
 
-/// Три состояния экрана: загрузка, данные, ошибка.
+/// UI states of the catalog screen.
 enum LoadStatus { loading, success, error }
 
 class ProductsProvider extends ChangeNotifier {
@@ -21,7 +21,7 @@ class ProductsProvider extends ChangeNotifier {
   List<Product> get items => _items;
   String get error => _error;
 
-  /// showSpinner: false — для pull-to-refresh, там свой индикатор.
+  /// [showSpinner] is false for pull-to-refresh.
   Future<void> load({bool showSpinner = true}) async {
     if (showSpinner) {
       _status = LoadStatus.loading;
