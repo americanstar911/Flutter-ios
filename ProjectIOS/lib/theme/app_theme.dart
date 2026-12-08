@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Монохромная тема: чёрное на белом (light) или белое на тёмном (dark).
-/// Все цвета и формы задаются здесь, экраны берут их из Theme.of(context).
+/// Black-and-white theme for light and dark mode.
 ThemeData buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
   final fg = isDark ? Colors.white : Colors.black;
@@ -114,7 +113,6 @@ ThemeData buildTheme(Brightness brightness) {
         color: fg,
       ),
     ),
-    // Уведомления всегда контрастные к фону
     snackBarTheme: SnackBarThemeData(
       backgroundColor: fg,
       contentTextStyle: TextStyle(fontFamily: 'RobotoMono', color: bg),

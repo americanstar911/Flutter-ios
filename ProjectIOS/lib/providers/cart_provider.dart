@@ -6,8 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/cart_item.dart';
 import '../models/product.dart';
 
-/// Корзина. После каждого изменения сохраняется на диск в JSON,
-/// поэтому переживает закрытие приложения.
+/// Shopping cart, saved to disk after every change.
 class CartProvider extends ChangeNotifier {
   static const _key = 'cart_json';
 
@@ -24,7 +23,7 @@ class CartProvider extends ChangeNotifier {
         );
       }
     } catch (_) {
-      // повреждённые данные игнорируем
+      // Ignore corrupted saved data.
     }
   }
 

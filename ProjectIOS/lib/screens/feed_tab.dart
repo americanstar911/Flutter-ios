@@ -19,7 +19,7 @@ class _FeedTabState extends State<FeedTab> {
   Widget build(BuildContext context) {
     final products = context.watch<ProductsProvider>();
 
-    // 3 состояния: Loading -> Success / Error с кнопкой Retry
+    // Loading -> success, or error with Retry.
     return switch (products.status) {
       LoadStatus.loading => const Center(child: CircularProgressIndicator()),
       LoadStatus.error => _ErrorView(
@@ -37,7 +37,7 @@ class _FeedTabState extends State<FeedTab> {
       onRefresh: () =>
           context.read<ProductsProvider>().load(showSpinner: false),
       child: ListView(
-        // список тянется даже если товаров мало — иначе refresh не сработает
+        // Lets pull-to-refresh work even with few items.
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [

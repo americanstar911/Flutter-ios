@@ -6,7 +6,7 @@ import 'app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Все сохранённые данные читаются с диска до первого кадра
+  // Load saved data before the first frame.
   final prefs = await SharedPreferences.getInstance();
 
   runApp(createApp(prefs));

@@ -12,7 +12,7 @@ import 'package:margiela_store/services/product_service.dart';
 import 'package:margiela_store/widgets/product_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Фейковый сервер отдаёт настоящий api/products.json из репозитория.
+/// Serves the real api/products.json without network.
 ProductService fakeService({bool fail = false}) => ProductService(
   client: MockClient((request) async {
     if (fail) return http.Response('oops', 500);
@@ -26,7 +26,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(createApp(prefs, service: fakeService()));
     await tester.pumpAndSettle();
-    expect(find.byType(ProductCard), findsNWidgets(3)); // TABI
+    expect(find.byType(ProductCard), findsNWidgets(3)); // TABI category
     await tester.tap(find.byType(ProductCard).first);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('38'));
@@ -35,14 +35,15 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Add to Cart'));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 3)); // ждём, пока уйдёт SnackBar
+    // Wait for the SnackBar to hide.
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Cart'));
     await tester.pumpAndSettle();
     expect(find.byType(CartScreen), findsOneWidget);
-    expect(find.text('\$1050'), findsNWidgets(2)); // товар + subtotal
+    expect(find.text('\$1050'), findsNWidgets(2)); // item + subtotal
     await tester.tap(find.text('Continue to delivery'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckoutScreen), findsOneWidget);
@@ -71,15 +72,16 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Add to Cart'));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 3)); // ждём, пока уйдёт SnackBar
+    // Wait for the SnackBar to hide.
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
-    // "убиваем" приложение и запускаем заново с тем же хранилищем
+    // Restart the app with the same storage.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(createApp(prefs, service: fakeService()));
     await tester.pumpAndSettle();
 
-    expect(find.text('1'), findsOneWidget); // бейдж корзины
+    expect(find.text('1'), findsOneWidget); // cart badge
     await tester.tap(find.text('Favorites'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Remove bookmark'), findsOneWidget);
@@ -101,8 +103,7 @@ void main() {
     expect(Theme.of(context).brightness, Brightness.dark);
   });
 
-  // Нет RenderFlex overflow ни на маленьком, ни на большом экране:
-  // любое переполнение во время теста роняет его с ошибкой.
+  // Any RenderFlex overflow fails these tests.
   const sizes = {
     'iPhone SE': Size(320, 568),
     'iPhone 15': Size(393, 852),
@@ -120,7 +121,7 @@ void main() {
       await tester.pumpWidget(createApp(prefs, service: fakeService()));
       await tester.pumpAndSettle();
 
-      // карточка 2:3 выше экрана в landscape — тапаем по названию
+      // In landscape the card is taller than the screen, so tap the title.
       await tester.ensureVisible(find.text('TABI BABOUCHES'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('TABI BABOUCHES'));

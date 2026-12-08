@@ -37,7 +37,7 @@ class _RootScreenState extends State<RootScreen> {
           const CartButton(),
         ],
       ),
-      // IndexedStack сохраняет состояние вкладок при переключении
+      // IndexedStack keeps each tab's state.
       body: IndexedStack(
         index: index,
         children: const [FeedTab(), FavoritesTab(), ProfileTab()],
@@ -64,8 +64,7 @@ class _RootScreenState extends State<RootScreen> {
   }
 }
 
-/// Иконка корзины с бейджем. context.watch перестраивает только эту кнопку,
-/// когда на любом другом экране меняется корзина.
+/// Cart icon with a live item count badge.
 class CartButton extends StatelessWidget {
   const CartButton({super.key});
 

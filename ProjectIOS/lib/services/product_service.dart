@@ -10,9 +10,7 @@ class ApiException implements Exception {
   const ApiException(this.message);
 }
 
-/// Загрузка каталога по HTTP. Каталог — файл api/products.json
-/// в публичном GitHub-репозитории проекта, отдаётся через raw.githubusercontent.
-/// http.Client передаётся снаружи, чтобы в тестах подменить сеть.
+/// Loads api/products.json from GitHub. The client can be replaced in tests.
 class ProductService {
   static const url =
       'https://raw.githubusercontent.com/americanstar911/Flutter-ios/main/'

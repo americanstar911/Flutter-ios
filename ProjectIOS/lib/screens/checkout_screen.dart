@@ -20,7 +20,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final formKey = GlobalKey<FormState>();
-  // Поля заполняются сохранёнными данными прошлого заказа
+  // Prefilled from the previous order.
   late final user = context.read<UserProvider>();
   late final nameCtrl = TextEditingController(text: user.deliveryField('name'));
   late final phoneCtrl = TextEditingController(

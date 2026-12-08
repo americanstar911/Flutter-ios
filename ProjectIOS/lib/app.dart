@@ -14,13 +14,11 @@ import 'screens/root_screen.dart';
 import 'services/product_service.dart';
 import 'theme/app_theme.dart';
 
-/// Все глобальные состояния (store) создаются здесь один раз
-/// и доступны любому экрану через context.watch / context.read.
-/// service можно подменить в тестах, чтобы не ходить в сеть.
+/// Creates all app-wide providers. [service] can be replaced in tests.
 Widget createApp(SharedPreferences prefs, {ProductService? service}) {
   return MultiProvider(
     providers: [
-      // ..load() — запрос к API стартует сразу при запуске
+      // Start loading the catalog right away.
       ChangeNotifierProvider(
         create: (_) => ProductsProvider(service ?? ProductService())..load(),
       ),
@@ -39,10 +37,9 @@ class StoreApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // read, а не watch: стартовый экран выбирается один раз
+    // read: the start screen is chosen only once.
     final isRegistered = context.read<UserProvider>().isRegistered;
-    // watch: при смене темы MaterialApp перестраивается.
-    // Значение уже прочитано с диска в main(), поэтому нет "мигания" темы.
+    // watch: rebuild when the theme changes.
     final themeMode = context.watch<SettingsProvider>().themeMode;
 
     return MaterialApp(
@@ -51,7 +48,7 @@ class StoreApp extends StatelessWidget {
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: themeMode,
-      // Чтобы в Chrome список можно было тянуть мышью (pull-to-refresh)
+      // Allow mouse drag so pull-to-refresh works on web.
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         dragDevices: PointerDeviceKind.values.toSet(),
       ),

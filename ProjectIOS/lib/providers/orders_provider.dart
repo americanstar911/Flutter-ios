@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/order.dart';
 
-/// История заказов и программа лояльности. Хранится на диске в JSON.
+/// Order history and loyalty points, saved as JSON.
 class OrdersProvider extends ChangeNotifier {
   static const levels = [('Bronze', 0), ('Silver', 100), ('Gold', 300)];
 
@@ -24,7 +24,7 @@ class OrdersProvider extends ChangeNotifier {
         );
       }
     } catch (_) {
-      // повреждённые данные игнорируем
+      // Ignore corrupted saved data.
     }
   }
 

@@ -7,7 +7,7 @@ import '../screens/detail_screen.dart';
 import '../utils/format.dart';
 import 'product_image.dart';
 
-/// Фото 2:3 с закладкой. Используется в сетке и на экране деталей.
+/// 2:3 product photo with a bookmark button.
 class ProductCover extends StatelessWidget {
   final Product product;
   final String heroTag;
@@ -23,7 +23,7 @@ class ProductCover extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Тот же tag на экране деталей: картинка "перелетает"
+          // The same tag on the detail screen animates the photo.
           Hero(
             tag: heroTag,
             child: ProductImage(product: product),
@@ -51,8 +51,7 @@ class ProductCover extends StatelessWidget {
 class ProductCard extends StatelessWidget {
   final Product product;
 
-  /// Уникальный тег Hero. Один товар может быть сразу в ленте и в избранном,
-  /// а два Hero с одинаковым тегом на одном экране роняют приложение.
+  /// Must be unique: the same product can be in Feed and Favorites.
   final String heroTag;
 
   const ProductCard({super.key, required this.product, required this.heroTag});

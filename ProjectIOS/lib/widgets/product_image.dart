@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/product.dart';
 
-/// Фото товара из assets. Если файла нет — серая заглушка с иконкой.
+/// Product photo from assets, with a placeholder on error.
 class ProductImage extends StatelessWidget {
   final Product product;
   final double? width;
