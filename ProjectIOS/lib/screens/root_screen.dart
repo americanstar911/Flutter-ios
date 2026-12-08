@@ -18,7 +18,7 @@ class RootScreen extends StatefulWidget {
 class _RootScreenState extends State<RootScreen> {
   int index = 0;
 
-  static const titles = ['Footwear', 'Favorites', 'Profile'];
+  static const titles = ['Maison Margiela', 'Favorites', 'Profile'];
 
   @override
   Widget build(BuildContext context) {

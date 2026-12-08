@@ -1,6 +1,6 @@
 import '../utils/format.dart';
 
-const freeDeliveryFrom = 300;
+const freeDeliveryFrom = 2000;
 
 class DeliveryMethod {
   final String name;

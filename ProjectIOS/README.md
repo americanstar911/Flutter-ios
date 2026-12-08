@@ -1,7 +1,8 @@
-# Footwear Store
+# Maison Margiela Store
 
-A Flutter shoe store app built as the final project for the mobile development course.
-Products are loaded from a live REST API. The cart, favorites, orders and theme are
+A Flutter shoe store inspired by Maison Margiela, built as the final project for the
+mobile development course. The catalog (TABI, REPLICA and FUTURE collections) is loaded
+over HTTP. The cart, favorites, orders and theme are
 saved on the device and are still there after the app is closed and reopened.
 
 Author: Nurdaulet Orazgeldy
@@ -10,12 +11,11 @@ Author: Nurdaulet Orazgeldy
 
 - **Registration**: form validation. The profile is saved, so the form only appears on
   the first launch.
-- **Feed**: men's and women's shoes from [dummyjson.com](https://dummyjson.com). Filter
-  chips (ALL / MEN / WOMEN) and pull-to-refresh.
+- **Feed**: the catalog is loaded from `api/products.json` over HTTPS. Category chips
+  (TABI / REPLICA / FUTURE) and pull-to-refresh.
 - **Three loading states**: a spinner while loading, then a product grid, or an error
   screen with a **Retry** button.
-- **Product details**: a Hero animation from the card and a PageView photo carousel
-  with dots. Size selection and Add to Cart.
+- **Product details**: a Hero animation from the card, size selection and Add to Cart.
 - **Cart**: the badge in the AppBar updates from any screen. Quantity controls and a
   progress bar towards free delivery.
 - **Checkout**: courier, express or pickup. The address form is validated, and saved
@@ -40,7 +40,7 @@ lib/
 │   ├── orders_provider      order history + loyalty points
 │   ├── settings_provider    dark mode, notifications
 │   └── user_provider        profile and saved delivery details
-├── services/              ProductService: http calls to dummyjson
+├── services/              ProductService: http call to the catalog API
 ├── screens/               all screens (Root, Feed, Detail, Cart, Checkout, ...)
 ├── widgets/               reusable UI: ProductCard, ProductGrid, ProductImage
 ├── theme/                 buildTheme(light / dark)
@@ -58,8 +58,11 @@ lib/
 
 ### Networking
 
-- `ProductService` uses `http` with a 10-second timeout and handles 404 and 5xx
-  responses.
+- The catalog lives in [`api/products.json`](api/products.json) in this public
+  repository. `ProductService` downloads it with `http` from `raw.githubusercontent.com`,
+  with a 10-second timeout and handling for 404 and 5xx responses.
+- The API returns only the image file name. The photos are bundled in `assets/images/`,
+  so they also show without internet.
 - `Product.fromJson` reads prices safely: `(json['price'] as num).toDouble()`.
 - `ProductsProvider` turns any exception into the error state, which shows the Retry
   button.

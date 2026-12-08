@@ -29,7 +29,7 @@ class ProductsProvider extends ChangeNotifier {
     }
 
     try {
-      _items = await service.fetchShoes();
+      _items = await service.fetchProducts();
       _status = LoadStatus.success;
     } on ApiException catch (e) {
       _fail(e.message);

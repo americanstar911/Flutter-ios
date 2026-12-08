@@ -1,5 +1,5 @@
-name: footwear_store
-description: "Footwear store - Flutter final project (Provider, REST API, offline storage)"
+name: margiela_store
+description: "Maison Margiela inspired store - Flutter final project (Provider, REST API, offline storage)"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -21,6 +21,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/images/
 
   fonts:
     - family: CormorantGaramond

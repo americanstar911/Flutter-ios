@@ -81,7 +81,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final lines = [
       for (final i in cart.items)
         OrderLine(
-          name: i.product.title,
+          name: i.product.name,
           size: i.size,
           quantity: i.quantity,
           price: i.product.price,

@@ -12,8 +12,8 @@ class FeedTab extends StatefulWidget {
 }
 
 class _FeedTabState extends State<FeedTab> {
-  static const categories = ['ALL', 'MEN', 'WOMEN'];
-  String selected = 'ALL';
+  static const categories = ['TABI', 'REPLICA', 'FUTURE'];
+  String selected = 'TABI';
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +31,7 @@ class _FeedTabState extends State<FeedTab> {
   }
 
   Widget _buildFeed(BuildContext context, ProductsProvider products) {
-    final items = products.items
-        .where((p) => selected == 'ALL' || p.categoryLabel == selected)
-        .toList();
+    final items = products.items.where((p) => p.category == selected).toList();
 
     return RefreshIndicator(
       onRefresh: () =>
