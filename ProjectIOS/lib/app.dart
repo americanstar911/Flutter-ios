@@ -9,6 +9,7 @@ import 'providers/orders_provider.dart';
 import 'providers/products_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/user_provider.dart';
+import 'screens/login_screen.dart';
 import 'screens/registration_screen.dart';
 import 'screens/root_screen.dart';
 import 'services/product_service.dart';
@@ -41,7 +42,17 @@ class StoreApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // read: the start screen is chosen only once.
-    final isRegistered = context.read<UserProvider>().isRegistered;
+    final user = context.read<UserProvider>();
+
+    Widget startScreen;
+    if (user.isLoggedIn) {
+      startScreen = const RootScreen();
+    } else if (user.isRegistered) {
+      startScreen = const LoginScreen(); // logged out earlier
+    } else {
+      startScreen = const RegistrationScreen(); // first launch
+    }
+
     // watch: rebuild when the theme changes.
     final themeMode = context.watch<SettingsProvider>().themeMode;
 
@@ -55,7 +66,7 @@ class StoreApp extends StatelessWidget {
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         dragDevices: PointerDeviceKind.values.toSet(),
       ),
-      home: isRegistered ? const RootScreen() : const RegistrationScreen(),
+      home: startScreen,
     );
   }
 }

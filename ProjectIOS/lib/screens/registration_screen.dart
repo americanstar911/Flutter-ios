@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/user_provider.dart';
+import 'login_screen.dart';
 import 'root_screen.dart';
 
 class RegistrationScreen extends StatefulWidget {
@@ -60,6 +61,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       await context.read<UserProvider>().register(
         name: name,
         email: email,
+        password: _passwordController.text,
         role: role,
       );
       if (!mounted) return;
@@ -297,6 +299,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     FilledButton(
                       onPressed: _isSubmitting ? null : _register,
                       child: Text(_isSubmitting ? 'Saving...' : 'Register'),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pushReplacement(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LoginScreen(),
+                        ),
+                      ),
+                      child: const Text('I already have an account'),
                     ),
                     const SizedBox(height: 20),
                   ],

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -9,6 +10,7 @@ import 'package:margiela_store/providers/cart_provider.dart';
 import 'package:margiela_store/screens/cart_screen.dart';
 import 'package:margiela_store/screens/checkout_screen.dart';
 import 'package:margiela_store/screens/detail_screen.dart';
+import 'package:margiela_store/screens/profile_tab.dart';
 import 'package:margiela_store/services/product_service.dart';
 import 'package:margiela_store/widgets/product_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +24,9 @@ ProductService fakeService({bool fail = false}) => ProductService(
 );
 
 void main() {
+  // In-memory Keychain for tests.
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   testWidgets('feed -> detail -> cart -> checkout', (tester) async {
     SharedPreferences.setMockInitialValues({'registration_complete': true});
     final prefs = await SharedPreferences.getInstance();
@@ -136,6 +141,56 @@ void main() {
 
     expect(prefs.getBool('registration_complete'), isTrue);
     expect(find.text('Feed'), findsOneWidget); // root screen
+  });
+
+  testWidgets('log out, restart, wrong password, then log in', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'password': 'secret1'});
+    SharedPreferences.setMockInitialValues({
+      'registration_complete': true,
+      'profile_email': 'test@narxoz.kz',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(createApp(prefs, service: fakeService()));
+    await tester.pumpAndSettle();
+
+    // Log out from the profile.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Log out'),
+      300,
+      scrollable: find.descendant(
+        of: find.byType(ProfileTab),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(find.text('Log out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Log out').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(prefs.getBool('logged_in'), isFalse);
+
+    // Kill and restart: still logged out, email prefilled.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(createApp(prefs, service: fakeService()));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('test@narxoz.kz'), findsOneWidget);
+
+    final password = find.widgetWithText(TextFormField, 'Password');
+    await tester.enterText(password, 'wrong');
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wrong email or password'), findsOneWidget);
+
+    await tester.enterText(password, 'secret1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Feed'), findsOneWidget);
+    expect(prefs.getBool('logged_in'), isTrue);
   });
 
   testWidgets('API error shows Retry button', (tester) async {

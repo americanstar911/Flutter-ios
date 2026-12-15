@@ -5,10 +5,43 @@ import '../providers/favorites_provider.dart';
 import '../providers/orders_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/user_provider.dart';
+import 'login_screen.dart';
 import 'orders_screen.dart';
 
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
+
+  Future<void> _logout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text(
+          'You can log in again with your email and password.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Log out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    await context.read<UserProvider>().logout();
+    if (!context.mounted) return;
+
+    // Close all screens and show the login screen.
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +156,12 @@ class ProfileTab extends StatelessWidget {
         OutlinedButton(
           onPressed: () => context.read<FavoritesProvider>().clear(),
           child: const Text('Clear favorites'),
+        ),
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          onPressed: () => _logout(context),
+          icon: const Icon(Icons.logout),
+          label: const Text('Log out'),
         ),
       ],
     );
