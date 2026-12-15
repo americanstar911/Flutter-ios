@@ -36,22 +36,22 @@ class _DetailScreenState extends State<DetailScreen> {
     context.read<CartProvider>().add(product, size!);
     if (!context.read<SettingsProvider>().notifications) return;
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 2),
-          persist: false,
-          content: Text('${product.name} (size $size) added'),
-          action: SnackBarAction(
-            label: 'CART',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const CartScreen()),
-            ),
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 2),
+        persist: false,
+        content: Text('${product.name} (size $size) added'),
+        action: SnackBarAction(
+          label: 'CART',
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const CartScreen()),
           ),
         ),
-      );
+      ),
+    );
   }
 
   @override

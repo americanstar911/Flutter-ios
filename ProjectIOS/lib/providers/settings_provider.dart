@@ -7,24 +7,21 @@ class SettingsProvider extends ChangeNotifier {
   static const _darkModeKey = 'dark_mode';
 
   final SharedPreferences _prefs;
-  late bool _notifications = _prefs.getBool(_notificationsKey) ?? true;
-  late bool _darkMode = _prefs.getBool(_darkModeKey) ?? false;
 
   SettingsProvider(this._prefs);
 
-  bool get notifications => _notifications;
-  bool get darkMode => _darkMode;
-  ThemeMode get themeMode => _darkMode ? ThemeMode.dark : ThemeMode.light;
+  // SharedPreferences keeps values in memory, so reading is instant.
+  bool get notifications => _prefs.getBool(_notificationsKey) ?? true;
+  bool get darkMode => _prefs.getBool(_darkModeKey) ?? false;
+  ThemeMode get themeMode => darkMode ? ThemeMode.dark : ThemeMode.light;
 
   void setDarkMode(bool value) {
-    _darkMode = value;
-    notifyListeners();
     _prefs.setBool(_darkModeKey, value);
+    notifyListeners();
   }
 
   void setNotifications(bool value) {
-    _notifications = value;
-    notifyListeners();
     _prefs.setBool(_notificationsKey, value);
+    notifyListeners();
   }
 }

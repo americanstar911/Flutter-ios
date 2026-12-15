@@ -19,15 +19,17 @@ class _FeedTabState extends State<FeedTab> {
   Widget build(BuildContext context) {
     final products = context.watch<ProductsProvider>();
 
-    // Loading -> success, or error with Retry.
-    return switch (products.status) {
-      LoadStatus.loading => const Center(child: CircularProgressIndicator()),
-      LoadStatus.error => _ErrorView(
+    // 3 states: loading -> success, or error with Retry.
+    if (products.status == LoadStatus.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (products.status == LoadStatus.error) {
+      return _ErrorView(
         message: products.error,
         onRetry: () => context.read<ProductsProvider>().load(),
-      ),
-      LoadStatus.success => _buildFeed(context, products),
-    };
+      );
+    }
+    return _buildFeed(context, products);
   }
 
   Widget _buildFeed(BuildContext context, ProductsProvider products) {

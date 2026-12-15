@@ -18,9 +18,12 @@ import 'theme/app_theme.dart';
 Widget createApp(SharedPreferences prefs, {ProductService? service}) {
   return MultiProvider(
     providers: [
-      // Start loading the catalog right away.
       ChangeNotifierProvider(
-        create: (_) => ProductsProvider(service ?? ProductService())..load(),
+        create: (_) {
+          final products = ProductsProvider(service ?? ProductService());
+          products.load(); // Start loading the catalog right away.
+          return products;
+        },
       ),
       ChangeNotifierProvider(create: (_) => UserProvider(prefs)),
       ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),

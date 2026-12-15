@@ -50,6 +50,94 @@ void main() {
     expect(find.byType(CheckoutScreen), findsOneWidget);
   });
 
+  testWidgets('checkout -> place order -> success -> tracking', (tester) async {
+    SharedPreferences.setMockInitialValues({'registration_complete': true});
+    final prefs = await SharedPreferences.getInstance();
+    // Put one product in the saved cart before the app starts.
+    final product = (await fakeService().fetchProducts()).first;
+    CartProvider(prefs).add(product, '42');
+
+    await tester.pumpWidget(createApp(prefs, service: fakeService()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Cart'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to delivery'));
+    await tester.pumpAndSettle();
+
+    Future<void> type(String label, String text) async {
+      final field = find.widgetWithText(TextFormField, label);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, text);
+    }
+
+    await type('City', 'Almaty');
+    await type('Street and house', 'Abay 10');
+    await type('Recipient name', 'Test User');
+    await type('Phone', '+7 701 123 45 67');
+    // Close the keyboard and scroll to the button.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Place order'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Place order'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thank you!'), findsOneWidget);
+    expect(find.text('Order #1001'), findsOneWidget);
+    expect(prefs.getString('addr_city'), 'Almaty'); // details saved
+
+    await tester.tap(find.text('Track order'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tracking'), findsOneWidget);
+    // Remove the screen so its timer is cancelled.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('registration: terms required, then saves profile', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(createApp(prefs, service: fakeService()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Test User',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'test@narxoz.kz',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'secret1',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm Password'),
+      'secret1',
+    );
+
+    // Without the checkbox: error, nothing saved.
+    await tester.ensureVisible(find.text('Register'));
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+    expect(find.text('Accept the terms to continue'), findsOneWidget);
+    expect(prefs.getBool('registration_complete'), isNull);
+
+    await tester.tap(find.text('I accept the Terms and Conditions'));
+    await tester.pump();
+    expect(find.text('Accept the terms to continue'), findsNothing);
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registration successful'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(prefs.getBool('registration_complete'), isTrue);
+    expect(find.text('Feed'), findsOneWidget); // root screen
+  });
+
   testWidgets('API error shows Retry button', (tester) async {
     SharedPreferences.setMockInitialValues({'registration_complete': true});
     final prefs = await SharedPreferences.getInstance();

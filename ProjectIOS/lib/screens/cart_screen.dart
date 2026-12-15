@@ -15,81 +15,81 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
+
+    if (cart.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Cart')),
+        body: const Center(child: Text('Your cart is empty.')),
+      );
+    }
+
+    final remaining = freeDeliveryFrom - cart.subtotal;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Cart')),
-      body: Builder(
-        builder: (context) {
-          final cart = context.watch<CartProvider>();
-          if (cart.isEmpty) {
-            return const Center(child: Text('Your cart is empty.'));
-          }
-
-          final remaining = freeDeliveryFrom - cart.subtotal;
-
-          return Column(
-            children: [
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: cart.items.length,
-                  separatorBuilder: (_, _) => const Divider(height: 24),
-                  itemBuilder: (context, i) => _CartRow(item: cart.items[i]),
-                ),
-              ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: cart.items.length,
+              separatorBuilder: (context, i) => const Divider(height: 24),
+              itemBuilder: (context, i) => _CartRow(item: cart.items[i]),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    remaining > 0
+                        ? 'Add ${formatPrice(remaining)} more for free courier delivery'
+                        : 'Free courier delivery unlocked',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  const SizedBox(height: 6),
+                  LinearProgressIndicator(
+                    value: math.min(1.0, cart.subtotal / freeDeliveryFrom),
+                    minHeight: 4,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      const Text('Subtotal'),
                       Text(
-                        remaining > 0
-                            ? 'Add ${formatPrice(remaining)} more for free courier delivery'
-                            : 'Free courier delivery unlocked',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      const SizedBox(height: 6),
-                      LinearProgressIndicator(
-                        value: math.min(1.0, cart.subtotal / freeDeliveryFrom),
-                        minHeight: 4,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('Subtotal'),
-                          Text(
-                            formatPrice(cart.subtotal),
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => const CheckoutScreen(),
-                            ),
-                          ),
-                          icon: const Icon(Icons.local_shipping_outlined),
-                          label: const Text('Continue to delivery'),
+                        formatPrice(cart.subtotal),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const CheckoutScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.local_shipping_outlined),
+                      label: const Text('Continue to delivery'),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }

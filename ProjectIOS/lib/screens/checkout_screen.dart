@@ -20,17 +20,11 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final formKey = GlobalKey<FormState>();
-  // Prefilled from the previous order.
-  late final user = context.read<UserProvider>();
-  late final nameCtrl = TextEditingController(text: user.deliveryField('name'));
-  late final phoneCtrl = TextEditingController(
-    text: user.deliveryField('phone'),
-  );
-  late final cityCtrl = TextEditingController(text: user.deliveryField('city'));
-  late final streetCtrl = TextEditingController(
-    text: user.deliveryField('street'),
-  );
-  late final aptCtrl = TextEditingController(text: user.deliveryField('apt'));
+  final nameCtrl = TextEditingController();
+  final phoneCtrl = TextEditingController();
+  final cityCtrl = TextEditingController();
+  final streetCtrl = TextEditingController();
+  final aptCtrl = TextEditingController();
 
   int methodIndex = 0;
   int pickupPointIndex = 0;
@@ -39,6 +33,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   bool placing = false;
 
   DeliveryMethod get method => deliveryMethods[methodIndex];
+
+  @override
+  void initState() {
+    super.initState();
+    // Prefill from the previous order.
+    final user = context.read<UserProvider>();
+    nameCtrl.text = user.deliveryField('name');
+    phoneCtrl.text = user.deliveryField('phone');
+    cityCtrl.text = user.deliveryField('city');
+    streetCtrl.text = user.deliveryField('street');
+    aptCtrl.text = user.deliveryField('apt');
+  }
 
   @override
   void dispose() {
@@ -56,37 +62,40 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     final cart = context.read<CartProvider>();
     final m = method;
+    final name = nameCtrl.text.trim();
+    final phone = phoneCtrl.text.trim();
+    final city = cityCtrl.text.trim();
+    final street = streetCtrl.text.trim();
     final apt = aptCtrl.text.trim();
-    final addressText = m.isPickup
-        ? pickupPoints[pickupPointIndex]
-        : [
-            cityCtrl.text.trim(),
-            streetCtrl.text.trim(),
-            if (apt.isNotEmpty) apt,
-          ].join(', ');
+
+    String addressText;
+    if (m.isPickup) {
+      addressText = pickupPoints[pickupPointIndex];
+    } else {
+      addressText = '$city, $street';
+      if (apt.isNotEmpty) addressText += ', $apt';
+    }
 
     if (saveDetails) {
-      await user.saveDelivery({
-        'name': nameCtrl.text.trim(),
-        'phone': phoneCtrl.text.trim(),
-        if (!m.isPickup) ...{
-          'city': cityCtrl.text.trim(),
-          'street': streetCtrl.text.trim(),
-          'apt': apt,
-        },
-      });
+      final details = {'name': name, 'phone': phone};
+      if (!m.isPickup) {
+        details['city'] = city;
+        details['street'] = street;
+        details['apt'] = apt;
+      }
+      await context.read<UserProvider>().saveDelivery(details);
     }
     if (!mounted) return;
 
-    final lines = [
-      for (final i in cart.items)
-        OrderLine(
-          name: i.product.name,
-          size: i.size,
-          quantity: i.quantity,
-          price: i.product.price,
-        ),
-    ];
+    // Copy cart items into the order.
+    final lines = cart.items.map((i) {
+      return OrderLine(
+        name: i.product.name,
+        size: i.size,
+        quantity: i.quantity,
+        price: i.product.price,
+      );
+    }).toList();
 
     final order = await context.read<OrdersProvider>().place(
       lines: lines,
@@ -95,7 +104,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       pointsUsed: pointsUsed,
       subtotal: cart.subtotal,
       address: addressText,
-      contact: '${nameCtrl.text.trim()}, ${phoneCtrl.text.trim()}',
+      contact: '$name, $phone',
       isPickup: m.isPickup,
       eta: DateTime.now().add(Duration(days: m.maxDays)),
     );
@@ -132,8 +141,32 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  String? Function(String?) _minLength(int n, String message) {
-    return (v) => (v == null || v.trim().length < n) ? message : null;
+  /// Returns [message] if the text is shorter than [min] characters.
+  String? _checkLength(String? value, int min, String message) {
+    if (value == null || value.trim().length < min) return message;
+    return null;
+  }
+
+  String? _checkPhone(String? value) {
+    final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 10) return 'Enter a valid phone number';
+    return null;
+  }
+
+  Widget _methodTile(int i, double subtotal) {
+    final m = deliveryMethods[i];
+    final price = m.priceFor(subtotal);
+
+    var subtitle = m.etaLabel();
+    if (m.freeOverThreshold) subtitle += ' · free over \$$freeDeliveryFrom';
+
+    return _ChoiceTile(
+      selected: methodIndex == i,
+      title: m.name,
+      subtitle: subtitle,
+      trailing: price == 0 ? 'Free' : '\$$price',
+      onTap: () => setState(() => methodIndex = i),
+    );
   }
 
   Widget _row(String label, String value, {bool bold = false}) {
@@ -178,17 +211,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 children: [
                   _title('DELIVERY METHOD'),
                   for (var i = 0; i < deliveryMethods.length; i++)
-                    _ChoiceTile(
-                      selected: methodIndex == i,
-                      title: deliveryMethods[i].name,
-                      subtitle: deliveryMethods[i].freeOverThreshold
-                          ? '${deliveryMethods[i].etaLabel()} · free over \$$freeDeliveryFrom'
-                          : deliveryMethods[i].etaLabel(),
-                      trailing: deliveryMethods[i].priceFor(cart.subtotal) == 0
-                          ? 'Free'
-                          : '\$${deliveryMethods[i].priceFor(cart.subtotal)}',
-                      onTap: () => setState(() => methodIndex = i),
-                    ),
+                    _methodTile(i, cart.subtotal),
                   const SizedBox(height: 16),
                   if (m.isPickup) ...[
                     _title('PICKUP POINT'),
@@ -204,12 +227,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     _field(
                       cityCtrl,
                       'City',
-                      validator: _minLength(2, 'Enter a city'),
+                      validator: (v) => _checkLength(v, 2, 'Enter a city'),
                     ),
                     _field(
                       streetCtrl,
                       'Street and house',
-                      validator: _minLength(3, 'Enter a street and house'),
+                      validator: (v) =>
+                          _checkLength(v, 3, 'Enter a street and house'),
                     ),
                     _field(aptCtrl, 'Apartment / office (optional)'),
                   ],
@@ -218,18 +242,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   _field(
                     nameCtrl,
                     'Recipient name',
-                    validator: _minLength(2, 'Enter a name'),
+                    validator: (v) => _checkLength(v, 2, 'Enter a name'),
                   ),
                   _field(
                     phoneCtrl,
                     'Phone',
                     type: TextInputType.phone,
-                    validator: (v) {
-                      final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                      return digits.length < 10
-                          ? 'Enter a valid phone number'
-                          : null;
-                    },
+                    validator: _checkPhone,
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,

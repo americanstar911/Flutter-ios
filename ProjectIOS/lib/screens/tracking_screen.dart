@@ -18,11 +18,13 @@ class TrackingScreen extends StatefulWidget {
 
 class _TrackingScreenState extends State<TrackingScreen> {
   Timer? timer;
-  late int lastStep = widget.order.stepAt(DateTime.now());
+  int lastStep = 0;
 
   @override
   void initState() {
     super.initState();
+    lastStep = widget.order.stepAt(DateTime.now());
+    // Check the status every second.
     timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
@@ -34,14 +36,14 @@ class _TrackingScreenState extends State<TrackingScreen> {
     if (step != lastStep) {
       lastStep = step;
       if (context.read<SettingsProvider>().notifications) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              duration: const Duration(seconds: 2),
-              content: Text('Order ${order.id}: ${order.steps[step]}'),
-            ),
-          );
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 2),
+            content: Text('Order ${order.id}: ${order.steps[step]}'),
+          ),
+        );
       }
     }
 
@@ -53,6 +55,13 @@ class _TrackingScreenState extends State<TrackingScreen> {
   void dispose() {
     timer?.cancel();
     super.dispose();
+  }
+
+  IconData _stepIcon(int i, int current, bool finished) {
+    if (i < current) return Icons.check_circle;
+    if (i == current && finished) return Icons.check_circle;
+    if (i == current) return Icons.radio_button_checked;
+    return Icons.radio_button_unchecked;
   }
 
   @override
@@ -98,11 +107,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                       Column(
                         children: [
                           Icon(
-                            (i < current || (finished && i == current))
-                                ? Icons.check_circle
-                                : i == current
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_unchecked,
+                            _stepIcon(i, current, finished),
                             color: i <= current
                                 ? colors.onSurface
                                 : colors.outline,

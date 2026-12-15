@@ -105,13 +105,15 @@ class ProfileTab extends StatelessWidget {
         SwitchListTile(
           title: const Text('Dark mode'),
           value: settings.darkMode,
-          onChanged: context.read<SettingsProvider>().setDarkMode,
+          onChanged: (value) =>
+              context.read<SettingsProvider>().setDarkMode(value),
         ),
         SwitchListTile(
           title: const Text('Notifications'),
           subtitle: const Text('Pop-ups: added to cart, order status'),
           value: settings.notifications,
-          onChanged: context.read<SettingsProvider>().setNotifications,
+          onChanged: (value) =>
+              context.read<SettingsProvider>().setNotifications(value),
         ),
         ListTile(
           leading: const Icon(Icons.bookmark_border),
@@ -119,7 +121,7 @@ class ProfileTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         OutlinedButton(
-          onPressed: context.read<FavoritesProvider>().clear,
+          onPressed: () => context.read<FavoritesProvider>().clear(),
           child: const Text('Clear favorites'),
         ),
       ],

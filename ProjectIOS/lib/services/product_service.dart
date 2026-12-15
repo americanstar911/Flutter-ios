@@ -29,9 +29,22 @@ class ProductService {
   }) : _client = client ?? http.Client();
 
   Future<List<Product>> fetchProducts() async {
-    final http.Response response;
     try {
-      response = await _client.get(Uri.parse(url)).timeout(timeout);
+      final response = await _client.get(Uri.parse(url)).timeout(timeout);
+
+      if (response.statusCode == 404) {
+        throw const ApiException('Error 404: catalog not found.');
+      }
+      if (response.statusCode != 200) {
+        throw ApiException(
+          'Error ${response.statusCode}: server problem. Try again later.',
+        );
+      }
+
+      final list = jsonDecode(response.body) as List<dynamic>;
+      return list
+          .map((item) => Product.fromJson(item as Map<String, dynamic>))
+          .toList();
     } on TimeoutException {
       throw const ApiException('Connection timed out. Please try again.');
     } on SocketException {
@@ -39,22 +52,6 @@ class ProductService {
     } on http.ClientException {
       // The http package wraps network errors (no internet, DNS) in ClientException.
       throw const ApiException('No internet connection. Check your network.');
-    }
-
-    if (response.statusCode == 404) {
-      throw const ApiException('Error 404: catalog not found.');
-    }
-    if (response.statusCode != 200) {
-      throw ApiException(
-        'Error ${response.statusCode}: server problem. Try again later.',
-      );
-    }
-
-    try {
-      final list = jsonDecode(response.body) as List<dynamic>;
-      return list
-          .map((item) => Product.fromJson(item as Map<String, dynamic>))
-          .toList();
     } on FormatException {
       // The body is not valid JSON.
       throw const ApiException('Invalid server response.');

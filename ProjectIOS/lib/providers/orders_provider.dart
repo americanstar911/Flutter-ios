@@ -5,16 +5,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/order.dart';
 
+/// Loyalty level: reached after [points] lifetime points.
+class Level {
+  final String name;
+  final int points;
+
+  const Level(this.name, this.points);
+}
+
 /// Order history and loyalty points, saved as JSON.
 class OrdersProvider extends ChangeNotifier {
-  static const levels = [('Bronze', 0), ('Silver', 100), ('Gold', 300)];
+  static const levels = [
+    Level('Bronze', 0),
+    Level('Silver', 100),
+    Level('Gold', 300),
+  ];
 
   final SharedPreferences _prefs;
   List<Order> _orders = const [];
-  late int _points = _prefs.getInt('loyalty_points') ?? 0;
-  late int _lifetime = _prefs.getInt('loyalty_lifetime') ?? 0;
+  int _points = 0;
+  int _lifetime = 0;
 
   OrdersProvider(this._prefs) {
+    _points = _prefs.getInt('loyalty_points') ?? 0;
+    _lifetime = _prefs.getInt('loyalty_lifetime') ?? 0;
     try {
       final raw = _prefs.getString('orders_json');
       if (raw != null) {
@@ -34,20 +48,20 @@ class OrdersProvider extends ChangeNotifier {
   int get _levelIndex {
     var index = 0;
     for (var i = 0; i < levels.length; i++) {
-      if (_lifetime >= levels[i].$2) index = i;
+      if (_lifetime >= levels[i].points) index = i;
     }
     return index;
   }
 
-  String get levelName => levels[_levelIndex].$1;
+  String get levelName => levels[_levelIndex].name;
   bool get isMaxLevel => _levelIndex == levels.length - 1;
-  String get nextLevelName => levels[_levelIndex + 1].$1;
-  int get pointsToNext => levels[_levelIndex + 1].$2 - _lifetime;
+  String get nextLevelName => levels[_levelIndex + 1].name;
+  int get pointsToNext => levels[_levelIndex + 1].points - _lifetime;
 
   double get progress {
     if (isMaxLevel) return 1;
-    final start = levels[_levelIndex].$2;
-    final end = levels[_levelIndex + 1].$2;
+    final start = levels[_levelIndex].points;
+    final end = levels[_levelIndex + 1].points;
     return (_lifetime - start) / (end - start);
   }
 

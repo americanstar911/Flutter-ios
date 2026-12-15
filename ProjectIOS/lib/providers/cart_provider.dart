@@ -40,13 +40,16 @@ class CartProvider extends ChangeNotifier {
   double get subtotal => _items.fold(0, (sum, i) => sum + i.total);
 
   void add(Product product, String size) {
-    final line = CartItem(product: product, size: size);
-    final existing = _items.where(line.sameLine).firstOrNull;
-    if (existing == null) {
-      _set([..._items, line]);
-    } else {
-      increment(existing);
+    final newItem = CartItem(product: product, size: size);
+
+    // Already in the cart: just increase the quantity.
+    for (final item in _items) {
+      if (item.sameLine(newItem)) {
+        increment(item);
+        return;
+      }
     }
+    _set([..._items, newItem]);
   }
 
   void increment(CartItem item) => _setQuantity(item, item.quantity + 1);
@@ -60,10 +63,11 @@ class CartProvider extends ChangeNotifier {
   }
 
   void _setQuantity(CartItem item, int quantity) {
-    _set([
-      for (final i in _items)
-        i.sameLine(item) ? i.copyWith(quantity: quantity) : i,
-    ]);
+    final updated = _items.map((i) {
+      if (i.sameLine(item)) return i.copyWith(quantity: quantity);
+      return i;
+    }).toList();
+    _set(updated);
   }
 
   void remove(CartItem item) =>

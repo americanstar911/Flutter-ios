@@ -22,6 +22,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   String _role = 'Student';
   bool _acceptedTerms = false;
+  bool _showTermsError = false;
   bool _isSubmitting = false;
 
   @override
@@ -41,7 +42,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
     FocusScope.of(context).unfocus();
 
-    if (!_formKey.currentState!.validate()) return;
+    final fieldsValid = _formKey.currentState!.validate();
+    setState(() {
+      _showTermsError = true;
+    });
+    if (!fieldsValid || !_acceptedTerms) return;
 
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
@@ -67,13 +72,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Could not save registration. Please try again.'),
-          ),
-        );
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not save registration. Please try again.'),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -259,54 +264,34 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    FormField<bool>(
-                      initialValue: false,
-                      validator: (value) {
-                        if (value != true) {
-                          return 'Accept the terms to continue';
-                        }
-
-                        return null;
-                      },
-                      builder: (field) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: const Text(
-                                'I accept the Terms and Conditions',
-                                style: TextStyle(fontSize: 13),
-                              ),
-                              value: _acceptedTerms,
-                              onChanged: _isSubmitting
-                                  ? null
-                                  : (value) {
-                                      final accepted = value ?? false;
-
-                                      setState(() {
-                                        _acceptedTerms = accepted;
-                                      });
-
-                                      field.didChange(accepted);
-                                    },
-                            ),
-                            if (field.hasError)
-                              Padding(
-                                padding: const EdgeInsets.only(left: 12),
-                                child: Text(
-                                  field.errorText!,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).colorScheme.error,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: const Text(
+                        'I accept the Terms and Conditions',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      value: _acceptedTerms,
+                      onChanged: _isSubmitting
+                          ? null
+                          : (value) {
+                              setState(() {
+                                _acceptedTerms = value ?? false;
+                              });
+                            },
                     ),
+                    // Shown after Register is pressed without the checkbox.
+                    if (_showTermsError && !_acceptedTerms)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12),
+                        child: Text(
+                          'Accept the terms to continue',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 24),
 
                     FilledButton(

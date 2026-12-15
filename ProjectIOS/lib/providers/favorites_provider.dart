@@ -31,9 +31,13 @@ class FavoritesProvider extends ChangeNotifier {
 
   bool isFavorite(Product p) => _items.any((i) => i.id == p.id);
 
-  void toggle(Product p) => _set(
-    isFavorite(p) ? _items.where((i) => i.id != p.id).toList() : [..._items, p],
-  );
+  void toggle(Product p) {
+    if (isFavorite(p)) {
+      _set(_items.where((i) => i.id != p.id).toList());
+    } else {
+      _set([..._items, p]);
+    }
+  }
 
   void clear() => _set(const []);
 
