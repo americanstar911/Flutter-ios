@@ -10,7 +10,7 @@ class OrdersProvider extends ChangeNotifier {
   static const levels = [('Bronze', 0), ('Silver', 100), ('Gold', 300)];
 
   final SharedPreferences _prefs;
-  final List<Order> _orders = [];
+  List<Order> _orders = const [];
   late int _points = _prefs.getInt('loyalty_points') ?? 0;
   late int _lifetime = _prefs.getInt('loyalty_lifetime') ?? 0;
 
@@ -19,7 +19,7 @@ class OrdersProvider extends ChangeNotifier {
       final raw = _prefs.getString('orders_json');
       if (raw != null) {
         final list = jsonDecode(raw) as List<dynamic>;
-        _orders.addAll(
+        _orders = List.unmodifiable(
           list.map((e) => Order.fromJson(e as Map<String, dynamic>)),
         );
       }
@@ -28,7 +28,7 @@ class OrdersProvider extends ChangeNotifier {
     }
   }
 
-  List<Order> get orders => List.unmodifiable(_orders);
+  List<Order> get orders => _orders;
   int get points => _points;
 
   int get _levelIndex {
@@ -80,7 +80,8 @@ class OrdersProvider extends ChangeNotifier {
       eta: eta,
     );
 
-    _orders.insert(0, order);
+    // New list with the new order first; the old list is not mutated.
+    _orders = List.unmodifiable([order, ..._orders]);
     _points = _points - pointsUsed + earned;
     _lifetime += earned;
     notifyListeners();

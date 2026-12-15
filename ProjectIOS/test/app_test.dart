@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:margiela_store/app.dart';
+import 'package:margiela_store/providers/cart_provider.dart';
 import 'package:margiela_store/screens/cart_screen.dart';
 import 'package:margiela_store/screens/checkout_screen.dart';
 import 'package:margiela_store/screens/detail_screen.dart';
@@ -174,5 +175,20 @@ void main() {
     await tester.pumpWidget(createApp(prefs, service: fakeService()));
     await tester.pumpAndSettle();
     expect(find.text('Create your profile'), findsOneWidget);
+  });
+
+  test('cart never mutates the old list', () async {
+    SharedPreferences.setMockInitialValues({});
+    final cart = CartProvider(await SharedPreferences.getInstance());
+    final product = (await fakeService().fetchProducts()).first;
+
+    cart.add(product, '42');
+    final before = cart.items;
+    cart.add(product, '42');
+
+    expect(identical(before, cart.items), isFalse); // a new list
+    expect(before.single.quantity, 1); // old list unchanged
+    expect(cart.items.single.quantity, 2);
+    expect(() => cart.items.clear(), throwsUnsupportedError);
   });
 }

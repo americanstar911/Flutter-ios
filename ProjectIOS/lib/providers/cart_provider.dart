@@ -7,18 +7,19 @@ import '../models/cart_item.dart';
 import '../models/product.dart';
 
 /// Shopping cart, saved to disk after every change.
+/// Every change builds a new list, the old one is never mutated.
 class CartProvider extends ChangeNotifier {
   static const _key = 'cart_json';
 
   final SharedPreferences _prefs;
-  final List<CartItem> _items = [];
+  List<CartItem> _items = const [];
 
   CartProvider(this._prefs) {
     try {
       final raw = _prefs.getString(_key);
       if (raw != null) {
         final list = jsonDecode(raw) as List<dynamic>;
-        _items.addAll(
+        _items = List.unmodifiable(
           list.map((e) => CartItem.fromJson(e as Map<String, dynamic>)),
         );
       }
@@ -27,49 +28,46 @@ class CartProvider extends ChangeNotifier {
     }
   }
 
-  void _changed() {
+  void _set(List<CartItem> items) {
+    _items = List.unmodifiable(items);
     notifyListeners();
     _prefs.setString(_key, jsonEncode(_items.map((i) => i.toJson()).toList()));
   }
 
-  List<CartItem> get items => List.unmodifiable(_items);
+  List<CartItem> get items => _items;
   bool get isEmpty => _items.isEmpty;
   int get count => _items.fold(0, (sum, i) => sum + i.quantity);
   double get subtotal => _items.fold(0, (sum, i) => sum + i.total);
 
   void add(Product product, String size) {
-    final index = _items.indexWhere(
-      (i) => i.product.id == product.id && i.size == size,
-    );
-    if (index == -1) {
-      _items.add(CartItem(product: product, size: size));
+    final line = CartItem(product: product, size: size);
+    final existing = _items.where(line.sameLine).firstOrNull;
+    if (existing == null) {
+      _set([..._items, line]);
     } else {
-      _items[index].quantity++;
+      increment(existing);
     }
-    _changed();
   }
 
-  void increment(CartItem item) {
-    item.quantity++;
-    _changed();
-  }
+  void increment(CartItem item) => _setQuantity(item, item.quantity + 1);
 
   void decrement(CartItem item) {
     if (item.quantity > 1) {
-      item.quantity--;
+      _setQuantity(item, item.quantity - 1);
     } else {
-      _items.remove(item);
+      remove(item);
     }
-    _changed();
   }
 
-  void remove(CartItem item) {
-    _items.remove(item);
-    _changed();
+  void _setQuantity(CartItem item, int quantity) {
+    _set([
+      for (final i in _items)
+        i.sameLine(item) ? i.copyWith(quantity: quantity) : i,
+    ]);
   }
 
-  void clear() {
-    _items.clear();
-    _changed();
-  }
+  void remove(CartItem item) =>
+      _set(_items.where((i) => !i.sameLine(item)).toList());
+
+  void clear() => _set(const []);
 }
