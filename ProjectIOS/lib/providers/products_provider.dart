@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import '../models/product.dart';
@@ -32,11 +30,10 @@ class ProductsProvider extends ChangeNotifier {
       _items = await service.fetchProducts();
       _status = LoadStatus.success;
     } on ApiException catch (e) {
+      // The service turns every network problem into ApiException.
       _fail(e.message);
-    } on TimeoutException {
-      _fail('Connection timed out. Please try again.');
     } catch (_) {
-      _fail('No connection. Check your internet and try again.');
+      _fail('Something went wrong. Please try again.');
     }
     notifyListeners();
   }

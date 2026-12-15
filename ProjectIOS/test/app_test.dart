@@ -191,4 +191,64 @@ void main() {
     expect(cart.items.single.quantity, 2);
     expect(() => cart.items.clear(), throwsUnsupportedError);
   });
+
+  group('ProductService errors', () {
+    Future<String> errorOf(
+      MockClientHandler handler, {
+      Duration? timeout,
+    }) async {
+      final service = ProductService(
+        client: MockClient(handler),
+        timeout: timeout ?? const Duration(seconds: 10),
+      );
+      try {
+        await service.fetchProducts();
+        return 'no error';
+      } on ApiException catch (e) {
+        return e.message;
+      }
+    }
+
+    test('no internet', () async {
+      final msg = await errorOf(
+        (_) => throw http.ClientException('Failed host lookup'),
+      );
+      expect(msg, contains('No internet'));
+    });
+
+    test('socket error', () async {
+      final msg = await errorOf(
+        (_) => throw const SocketException('Network is unreachable'),
+      );
+      expect(msg, contains('No internet'));
+    });
+
+    test('timeout', () async {
+      final msg = await errorOf(
+        (_) => Future.delayed(
+          const Duration(seconds: 1),
+          () => http.Response('[]', 200),
+        ),
+        timeout: const Duration(milliseconds: 50),
+      );
+      expect(msg, contains('timed out'));
+    });
+
+    test('404', () async {
+      expect(
+        await errorOf((_) async => http.Response('', 404)),
+        contains('404'),
+      );
+    });
+
+    test('broken JSON', () async {
+      final msg = await errorOf((_) async => http.Response('<html>', 200));
+      expect(msg, 'Invalid server response.');
+    });
+
+    test('wrong JSON shape', () async {
+      final msg = await errorOf((_) async => http.Response('{"a":1}', 200));
+      expect(msg, 'Invalid server response.');
+    });
+  });
 }
