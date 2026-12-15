@@ -4,7 +4,7 @@
     "name": "Tabi Babouches",
     "category": "TABI",
     "image": "tabi_1.webp",
-    "price": 1050,
+    "price": 1090,
     "rating": 4.8,
     "description": "Black slip-on shoes with the signature split-toe shape. A minimal design for a classic everyday look.",
     "tags": [
@@ -18,7 +18,7 @@
     "name": "Tabi Babouche Suede",
     "category": "TABI",
     "image": "tabi_2.webp",
-    "price": 1190,
+    "price": 1090,
     "rating": 4.7,
     "description": "A suede version of the Tabi babouche in a warm neutral shade. An easy choice for relaxed outfits.",
     "tags": [
@@ -38,6 +38,20 @@
     "tags": [
       "Classic",
       "Loafers",
+      "Black"
+    ]
+  },
+  {
+    "id": "tabi_4",
+    "name": "Tabi Ankle Boots",
+    "category": "TABI",
+    "image": "tabi_4.webp",
+    "price": 1550,
+    "rating": 4.9,
+    "description": "Black leather ankle boots with the iconic split toe. The signature Tabi shape in its most recognisable form.",
+    "tags": [
+      "Iconic",
+      "Ankle boots",
       "Black"
     ]
   },
@@ -84,6 +98,20 @@
     ]
   },
   {
+    "id": "replica_4",
+    "name": "Replica Sneakers White",
+    "category": "REPLICA",
+    "image": "replica_4.webp",
+    "price": 850,
+    "rating": 4.8,
+    "description": "White leather sneakers with grey suede panels and a gum sole. The classic Replica that goes with everything.",
+    "tags": [
+      "Classic",
+      "Leather",
+      "White"
+    ]
+  },
+  {
     "id": "future_1",
     "name": "Future Sneaker Black",
     "category": "FUTURE",
@@ -116,13 +144,27 @@
     "name": "Future Low-Top",
     "category": "FUTURE",
     "image": "future_3.webp",
-    "price": 1150,
+    "price": 1290,
     "rating": 4.9,
     "description": "Black low-top sneakers with a streamlined shape. A minimal take on the Future collection.",
     "tags": [
       "Future",
       "Low top",
       "Black"
+    ]
+  },
+  {
+    "id": "future_4",
+    "name": "Future Paint Drop",
+    "category": "FUTURE",
+    "image": "future_4.webp",
+    "price": 1290,
+    "rating": 4.7,
+    "description": "White Future sneakers covered in hand-applied colourful paint splashes. A bold artistic take on a minimal shape.",
+    "tags": [
+      "Art",
+      "Paint drop",
+      "White"
     ]
   }
 ]

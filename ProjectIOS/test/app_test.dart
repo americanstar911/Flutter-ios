@@ -26,7 +26,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(createApp(prefs, service: fakeService()));
     await tester.pumpAndSettle();
-    expect(find.byType(ProductCard), findsNWidgets(3)); // TABI category
+    expect(find.byType(ProductCard), findsNWidgets(4)); // TABI category
     await tester.tap(find.byType(ProductCard).first);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('38'));
@@ -43,7 +43,7 @@ void main() {
     await tester.tap(find.byTooltip('Cart'));
     await tester.pumpAndSettle();
     expect(find.byType(CartScreen), findsOneWidget);
-    expect(find.text('\$1050'), findsNWidgets(2)); // item + subtotal
+    expect(find.text('\$1090'), findsNWidgets(2)); // item + subtotal
     await tester.tap(find.text('Continue to delivery'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckoutScreen), findsOneWidget);
