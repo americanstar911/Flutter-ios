@@ -193,6 +193,34 @@ void main() {
     expect(prefs.getBool('logged_in'), isTrue);
   });
 
+  testWidgets('search waits for the user to stop typing (debounce)', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'registration_complete': true});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(createApp(prefs, service: fakeService()));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductCard), findsNWidgets(4)); // TABI
+
+    await tester.enterText(find.byType(TextField), 'paint');
+    await tester.pump(const Duration(milliseconds: 100));
+    // Too early: the list has not changed yet.
+    expect(find.byType(ProductCard), findsNWidgets(4));
+
+    await tester.pump(const Duration(milliseconds: 400));
+    // After the pause: only "Future Paint Drop", found in another collection.
+    expect(find.byType(ProductCard), findsOneWidget);
+    expect(find.text('FUTURE PAINT DROP'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'xyz');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('No shoes found.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductCard), findsNWidgets(4));
+  });
+
   testWidgets('API error shows Retry button', (tester) async {
     SharedPreferences.setMockInitialValues({'registration_complete': true});
     final prefs = await SharedPreferences.getInstance();
@@ -393,5 +421,44 @@ void main() {
       final msg = await errorOf((_) async => http.Response('{"a":1}', 200));
       expect(msg, 'Invalid server response.');
     });
+  });
+
+  testWidgets('deep link opens product while app is open', (tester) async {
+    SharedPreferences.setMockInitialValues({'registration_complete': true});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(createApp(prefs, service: fakeService()));
+    await tester.pumpAndSettle();
+    // Same as iOS opening narxoz://store/product/tabi_1
+    await tester.binding.handlePushRoute('/product/tabi_1');
+    await tester.pumpAndSettle();
+    expect(find.byType(DetailScreen), findsOneWidget);
+    expect(find.text('Tabi Babouches'), findsWidgets);
+    // Back goes to the feed.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductCard), findsWidgets);
+  });
+
+  testWidgets('deep link starts the app on the product', (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue =
+        '/product/tabi_1';
+    addTearDown(
+      tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
+    );
+    SharedPreferences.setMockInitialValues({'registration_complete': true});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(createApp(prefs, service: fakeService()));
+    await tester.pumpAndSettle();
+    expect(find.byType(DetailScreen), findsOneWidget);
+  });
+
+  testWidgets('deep link with unknown id shows a message', (tester) async {
+    SharedPreferences.setMockInitialValues({'registration_complete': true});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(createApp(prefs, service: fakeService()));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePushRoute('/product/nope');
+    await tester.pumpAndSettle();
+    expect(find.text('Product not found.'), findsOneWidget);
   });
 }

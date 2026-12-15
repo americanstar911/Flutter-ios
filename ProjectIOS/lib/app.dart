@@ -10,6 +10,7 @@ import 'providers/products_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/user_provider.dart';
 import 'screens/login_screen.dart';
+import 'screens/product_link_screen.dart';
 import 'screens/registration_screen.dart';
 import 'screens/root_screen.dart';
 import 'services/product_service.dart';
@@ -66,7 +67,37 @@ class StoreApp extends StatelessWidget {
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         dragDevices: PointerDeviceKind.values.toSet(),
       ),
-      home: startScreen,
+      // "/" is the start screen. Deep links: the product opens on top.
+      onGenerateRoute: (settings) {
+        if (settings.name == '/') {
+          return MaterialPageRoute<void>(builder: (_) => startScreen);
+        }
+        return productLinkRoute(settings.name);
+      },
+      // App started by a link: start screen first, product on top of it.
+      onGenerateInitialRoutes: (initialRoute) {
+        final routes = <Route<dynamic>>[
+          MaterialPageRoute<void>(builder: (_) => startScreen),
+        ];
+        final link = productLinkRoute(initialRoute);
+        if (link != null) routes.add(link);
+        return routes;
+      },
+      // Any other link shows "Product not found".
+      onUnknownRoute: (settings) => MaterialPageRoute<void>(
+        builder: (_) => const ProductLinkScreen(productId: ''),
+      ),
     );
   }
+}
+
+/// narxoz://store/product/5 arrives in Flutter as the route "/product/5".
+Route<void>? productLinkRoute(String? routeName) {
+  final parts = Uri.parse(routeName ?? '/').pathSegments;
+  if (parts.length == 2 && parts[0] == 'product') {
+    return MaterialPageRoute<void>(
+      builder: (_) => ProductLinkScreen(productId: parts[1]),
+    );
+  }
+  return null;
 }

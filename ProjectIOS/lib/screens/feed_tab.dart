@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/product.dart';
 import '../providers/products_provider.dart';
 import '../widgets/product_grid.dart';
 
@@ -14,6 +17,33 @@ class FeedTab extends StatefulWidget {
 class _FeedTabState extends State<FeedTab> {
   static const categories = ['TABI', 'REPLICA', 'FUTURE'];
   String selected = 'TABI';
+
+  // Search with debounce: filter only after the user stops typing.
+  static const searchDelay = Duration(milliseconds: 400);
+  final searchController = TextEditingController();
+  Timer? searchTimer;
+  String query = '';
+
+  void onSearchChanged(String text) {
+    // Every new letter cancels the old timer and starts a new one.
+    searchTimer?.cancel();
+    searchTimer = Timer(searchDelay, () {
+      setState(() => query = text.trim().toLowerCase());
+    });
+  }
+
+  void clearSearch() {
+    searchTimer?.cancel();
+    searchController.clear();
+    setState(() => query = '');
+  }
+
+  @override
+  void dispose() {
+    searchTimer?.cancel();
+    searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +63,16 @@ class _FeedTabState extends State<FeedTab> {
   }
 
   Widget _buildFeed(BuildContext context, ProductsProvider products) {
-    final items = products.items.where((p) => p.category == selected).toList();
+    // With a search query: search all collections by name.
+    // Without one: show the selected collection.
+    final List<Product> items;
+    if (query.isEmpty) {
+      items = products.items.where((p) => p.category == selected).toList();
+    } else {
+      items = products.items
+          .where((p) => p.name.toLowerCase().contains(query))
+          .toList();
+    }
 
     return RefreshIndicator(
       onRefresh: () =>
@@ -49,18 +88,39 @@ class _FeedTabState extends State<FeedTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final c in categories)
-                        ChoiceChip(
-                          label: Text(c),
-                          selected: selected == c,
-                          onSelected: (_) => setState(() => selected = c),
-                        ),
-                    ],
+                  TextField(
+                    controller: searchController,
+                    onChanged: onSearchChanged,
+                    decoration: InputDecoration(
+                      hintText: 'Search shoes',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close),
+                        onPressed: clearSearch,
+                      ),
+                    ),
                   ),
+                  const SizedBox(height: 12),
+                  // Collections are hidden while searching.
+                  if (query.isEmpty)
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final c in categories)
+                          ChoiceChip(
+                            label: Text(c),
+                            selected: selected == c,
+                            onSelected: (_) => setState(() => selected = c),
+                          ),
+                      ],
+                    ),
                   const SizedBox(height: 16),
+                  if (items.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 32),
+                      child: Center(child: Text('No shoes found.')),
+                    ),
                   ProductGrid(items: items, heroPrefix: 'feed'),
                 ],
               ),

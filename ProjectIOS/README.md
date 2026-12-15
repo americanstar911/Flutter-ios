@@ -13,7 +13,7 @@ program. Final project for the Mobile Development course at Narxoz University.
 | **State management** | Provider (`ChangeNotifier` + `MultiProvider`) |
 | **Backend** | Cloud REST API on [mockapi.io](https://mockapi.io) |
 | **Storage** | SharedPreferences + flutter_secure_storage (Keychain) |
-| **Tests** | 19 widget and unit tests, no network needed |
+| **Tests** | 23 widget and unit tests, no network needed |
 
 ---
 
@@ -48,6 +48,9 @@ program. Final project for the Mobile Development course at Narxoz University.
 |---|---|
 | **Registration & login** | Validated form (email format, password ≥ 6, passwords match, terms checkbox). Log out from Profile, log in again with email and password. |
 | **Catalog from REST API** | 12 products in 3 collections loaded over HTTPS. Category chips and pull-to-refresh. |
+| **Search** | Search field on the feed. Waits 400 ms after the last key press (debounce), then filters by name. |
+| **Deep link** | `narxoz://store/product/5` opens product 5, both when the app is open and when it is closed. |
+| **App icon & splash** | Black icon with a white serif "M"; black launch screen with the same logo. |
 | **3 UI states** | Spinner while loading → product grid, or an error screen with a **Retry** button. |
 | **Product details** | Hero animation from the card, rating, tags, size selection, Add to Cart. |
 | **Favorites** | Bookmark button on every card. Saved on the device. |
@@ -71,6 +74,8 @@ program. Final project for the Mobile Development course at Narxoz University.
 | [`cupertino_icons`](https://pub.dev/packages/cupertino_icons) | ^1.0.8 | iOS-style icons |
 | `flutter_test` (dev) | SDK | Widget and unit tests |
 | `flutter_lints` (dev) | ^6.0.0 | Recommended lint rules |
+| [`flutter_launcher_icons`](https://pub.dev/packages/flutter_launcher_icons) (dev) | ^0.14.4 | Makes all iOS icon sizes from `assets/icon/app_icon.png` |
+| [`flutter_native_splash`](https://pub.dev/packages/flutter_native_splash) (dev) | ^2.4.8 | Makes the iOS launch screen from `assets/icon/splash_logo.png` |
 
 ---
 
@@ -79,7 +84,7 @@ program. Final project for the Mobile Development course at Narxoz University.
 ```
 lib/
 ├── main.dart              loads SharedPreferences, then runApp()
-├── app.dart               MultiProvider + MaterialApp, picks the start screen
+├── app.dart               MultiProvider + MaterialApp, start screen, deep link routes
 ├── models/                Product, CartItem, Order, DeliveryMethod (fromJson / toJson)
 ├── services/
 │   └── product_service    HTTP call to the API, turns every error into ApiException
@@ -91,7 +96,8 @@ lib/
 │   ├── settings_provider    dark mode, notifications
 │   └── user_provider        profile, login / logout, password in secure storage
 ├── screens/               Registration, Login, Root (tabs), Feed, Detail, Cart,
-│                          Checkout, Order success, Orders, Tracking, Profile, Favorites
+│                          Checkout, Order success, Orders, Tracking, Profile, Favorites,
+│                          Product link (deep link)
 ├── widgets/               ProductCard, ProductGrid, ProductImage
 ├── theme/                 buildTheme(light / dark): black-and-white Margiela style
 └── utils/                 price and date formatting
@@ -149,6 +155,19 @@ flutter run              # iOS Simulator or a connected device
 flutter run -d chrome    # web
 ```
 
+Try the deep link on the simulator (tap **Open** in the iOS prompt):
+
+```bash
+xcrun simctl openurl booted narxoz://store/product/5
+```
+
+Icon and splash are generated files. After changing the images run:
+
+```bash
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
 > **Note.** Do not keep the project in an iCloud-synced folder (Desktop / Documents).
 > iCloud adds file attributes that break iOS code signing. Use e.g. `~/Developer`.
 
@@ -168,6 +187,8 @@ secure storage.
 |---|---|
 | User flows | feed → detail → cart → checkout · place order → success → tracking |
 | Auth | registration (terms required) · log out → restart → wrong password → log in |
+| Search | results appear only after the user stops typing (debounce) |
+| Deep link | opens the product while the app is open · starts the app on the product · unknown id shows a message |
 | API states | error screen with Retry · no internet · socket error · timeout · 404 · broken JSON · wrong JSON shape |
 | Persistence | kill & restart keeps cart and favorites · dark mode survives restart |
 | State | cart never mutates the old list |
