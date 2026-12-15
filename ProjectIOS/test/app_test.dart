@@ -12,7 +12,7 @@ import 'package:margiela_store/services/product_service.dart';
 import 'package:margiela_store/widgets/product_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Serves the real api/products.json without network.
+/// Serves api/products.json (same format as the API) without network.
 ProductService fakeService({bool fail = false}) => ProductService(
   client: MockClient((request) async {
     if (fail) return http.Response('oops', 500);

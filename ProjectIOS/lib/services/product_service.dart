@@ -10,11 +10,9 @@ class ApiException implements Exception {
   const ApiException(this.message);
 }
 
-/// Loads api/products.json from GitHub. The client can be replaced in tests.
+/// Loads the catalog from the mockapi.io REST API. The client can be replaced in tests.
 class ProductService {
-  static const url =
-      'https://raw.githubusercontent.com/americanstar911/Flutter-ios/main/'
-      'ProjectIOS/api/products.json';
+  static const url = 'https://6b214efb8adfc6ddf4fca451.mockapi.io/products';
 
   final http.Client _client;
 
@@ -34,8 +32,7 @@ class ProductService {
       );
     }
 
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    final list = json['products'] as List<dynamic>;
+    final list = jsonDecode(response.body) as List<dynamic>;
     return list
         .map((item) => Product.fromJson(item as Map<String, dynamic>))
         .toList();

@@ -11,7 +11,7 @@ Author: Nurdaulet Orazgeldy
 
 - **Registration**: form validation. The profile is saved, so the form only appears on
   the first launch.
-- **Feed**: the catalog is loaded from `api/products.json` over HTTPS. Category chips
+- **Feed**: the catalog is loaded from a cloud REST API (mockapi.io) over HTTPS. Category chips
   (TABI / REPLICA / FUTURE) and pull-to-refresh.
 - **Three loading states**: a spinner while loading, then a product grid, or an error
   screen with a **Retry** button.
@@ -58,9 +58,12 @@ lib/
 
 ### Networking
 
-- The catalog lives in [`api/products.json`](api/products.json) in this public
-  repository. `ProductService` downloads it with `http` from `raw.githubusercontent.com`,
+- The catalog is served by a cloud REST API on mockapi.io:
+  `GET https://6b214efb8adfc6ddf4fca451.mockapi.io/products` (list) and
+  `GET .../products/:id` (one product). `ProductService` calls it with `http`,
   with a 10-second timeout and handling for 404 and 5xx responses.
+- [`api/products.json`](api/products.json) is the seed data for the API and is
+  also used by the tests (no network in tests).
 - The API returns only the image file name. The photos are bundled in `assets/images/`,
   so they also show without internet.
 - `Product.fromJson` reads prices safely: `(json['price'] as num).toDouble()`.
