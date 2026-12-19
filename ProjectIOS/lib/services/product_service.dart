@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 
 import '../models/product.dart';
 
-/// Any loading problem, with a message that can be shown to the user.
 class ApiException implements Exception {
   final String message;
 
@@ -16,7 +15,6 @@ class ApiException implements Exception {
   String toString() => 'ApiException: $message';
 }
 
-/// Loads the catalog from the mockapi.io REST API. The client can be replaced in tests.
 class ProductService {
   static const url = 'https://6b214efb8adfc6ddf4fca451.mockapi.io/products';
 
@@ -50,13 +48,10 @@ class ProductService {
     } on SocketException {
       throw const ApiException('No internet connection. Check your network.');
     } on http.ClientException {
-      // The http package wraps network errors (no internet, DNS) in ClientException.
       throw const ApiException('No internet connection. Check your network.');
     } on FormatException {
-      // The body is not valid JSON.
       throw const ApiException('Invalid server response.');
     } on TypeError {
-      // Valid JSON, but not the expected shape (wrong field types).
       throw const ApiException('Invalid server response.');
     }
   }

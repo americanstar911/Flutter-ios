@@ -6,8 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/cart_item.dart';
 import '../models/product.dart';
 
-/// Shopping cart, saved to disk after every change.
-/// Every change builds a new list, the old one is never mutated.
 class CartProvider extends ChangeNotifier {
   static const _key = 'cart_json';
 
@@ -23,9 +21,7 @@ class CartProvider extends ChangeNotifier {
           list.map((e) => CartItem.fromJson(e as Map<String, dynamic>)),
         );
       }
-    } catch (_) {
-      // Ignore corrupted saved data.
-    }
+    } catch (_) {}
   }
 
   void _set(List<CartItem> items) {
@@ -42,7 +38,6 @@ class CartProvider extends ChangeNotifier {
   void add(Product product, String size) {
     final newItem = CartItem(product: product, size: size);
 
-    // Already in the cart: just increase the quantity.
     for (final item in _items) {
       if (item.sameLine(newItem)) {
         increment(item);

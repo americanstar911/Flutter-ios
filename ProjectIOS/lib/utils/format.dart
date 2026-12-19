@@ -1,4 +1,3 @@
-/// "$1050" for whole prices, "$1050.50" otherwise.
 String formatPrice(num value) =>
     value % 1 == 0 ? '\$${value.toInt()}' : '\$${value.toStringAsFixed(2)}';
 

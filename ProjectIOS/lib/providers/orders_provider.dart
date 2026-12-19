@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/order.dart';
 
-/// Loyalty level: reached after [points] lifetime points.
 class Level {
   final String name;
   final int points;
@@ -13,7 +12,6 @@ class Level {
   const Level(this.name, this.points);
 }
 
-/// Order history and loyalty points, saved as JSON.
 class OrdersProvider extends ChangeNotifier {
   static const levels = [
     Level('Bronze', 0),
@@ -37,9 +35,7 @@ class OrdersProvider extends ChangeNotifier {
           list.map((e) => Order.fromJson(e as Map<String, dynamic>)),
         );
       }
-    } catch (_) {
-      // Ignore corrupted saved data.
-    }
+    } catch (_) {}
   }
 
   List<Order> get orders => _orders;
@@ -94,7 +90,6 @@ class OrdersProvider extends ChangeNotifier {
       eta: eta,
     );
 
-    // New list with the new order first; the old list is not mutated.
     _orders = List.unmodifiable([order, ..._orders]);
     _points = _points - pointsUsed + earned;
     _lifetime += earned;

@@ -5,8 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/product.dart';
 
-/// Favorite products, stored in full so they work offline.
-/// Every change builds a new list, the old one is never mutated.
 class FavoritesProvider extends ChangeNotifier {
   static const _key = 'favorites_json';
 
@@ -22,9 +20,7 @@ class FavoritesProvider extends ChangeNotifier {
           list.map((e) => Product.fromJson(e as Map<String, dynamic>)),
         );
       }
-    } catch (_) {
-      // Ignore corrupted saved data.
-    }
+    } catch (_) {}
   }
 
   List<Product> get items => _items;

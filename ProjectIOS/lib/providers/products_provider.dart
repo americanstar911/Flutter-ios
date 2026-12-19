@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../models/product.dart';
 import '../services/product_service.dart';
 
-/// UI states of the catalog screen.
 enum LoadStatus { loading, success, error }
 
 class ProductsProvider extends ChangeNotifier {
@@ -30,7 +29,6 @@ class ProductsProvider extends ChangeNotifier {
       _items = await service.fetchProducts();
       _status = LoadStatus.success;
     } on ApiException catch (e) {
-      // The service turns every network problem into ApiException.
       _fail(e.message);
     } catch (_) {
       _fail('Something went wrong. Please try again.');

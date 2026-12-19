@@ -36,7 +36,6 @@ class ProfileTab extends StatelessWidget {
     await context.read<UserProvider>().logout();
     if (!context.mounted) return;
 
-    // Close all screens and show the login screen.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
       (route) => false,

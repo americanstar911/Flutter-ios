@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/product.dart';
 
-/// Product photo from assets, with a placeholder on error.
 class ProductImage extends StatelessWidget {
   final Product product;
   final double? width;

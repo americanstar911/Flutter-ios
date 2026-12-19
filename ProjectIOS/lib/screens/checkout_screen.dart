@@ -87,7 +87,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
     if (!mounted) return;
 
-    // Copy cart items into the order.
     final lines = cart.items.map((i) {
       return OrderLine(
         name: i.product.name,
@@ -141,7 +140,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  /// Returns [message] if the text is shorter than [min] characters.
   String? _checkLength(String? value, int min, String message) {
     if (value == null || value.trim().length < min) return message;
     return null;

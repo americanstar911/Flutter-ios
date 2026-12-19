@@ -37,7 +37,6 @@ class _RootScreenState extends State<RootScreen> {
           const CartButton(),
         ],
       ),
-      // IndexedStack keeps each tab's state.
       body: IndexedStack(
         index: index,
         children: const [FeedTab(), FavoritesTab(), ProfileTab()],
@@ -64,7 +63,6 @@ class _RootScreenState extends State<RootScreen> {
   }
 }
 
-/// Cart icon with a live item count badge.
 class CartButton extends StatelessWidget {
   const CartButton({super.key});
 

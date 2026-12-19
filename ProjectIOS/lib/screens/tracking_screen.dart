@@ -24,7 +24,6 @@ class _TrackingScreenState extends State<TrackingScreen> {
   void initState() {
     super.initState();
     lastStep = widget.order.stepAt(DateTime.now());
-    // Check the status every second.
     timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Theme and notification settings.
 class SettingsProvider extends ChangeNotifier {
   static const _notificationsKey = 'notifications';
   static const _darkModeKey = 'dark_mode';
@@ -10,7 +9,6 @@ class SettingsProvider extends ChangeNotifier {
 
   SettingsProvider(this._prefs);
 
-  // SharedPreferences keeps values in memory, so reading is instant.
   bool get notifications => _prefs.getBool(_notificationsKey) ?? true;
   bool get darkMode => _prefs.getBool(_darkModeKey) ?? false;
   ThemeMode get themeMode => darkMode ? ThemeMode.dark : ThemeMode.light;

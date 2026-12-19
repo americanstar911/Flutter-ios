@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Black-and-white theme for light and dark mode.
 ThemeData buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
   final fg = isDark ? Colors.white : Colors.black;

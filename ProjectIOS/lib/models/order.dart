@@ -27,7 +27,6 @@ class OrderLine {
 }
 
 class Order {
-  /// Demo: each delivery step takes 15 seconds.
   static const stepSeconds = 15;
 
   final String id;
@@ -112,7 +111,6 @@ class Order {
       total: (j['total'] as num).toDouble(),
       pointsEarned: j['pointsEarned'] as int,
       address: j['address'] as String,
-      // Older saved orders may not have these fields.
       contact: j['contact'] as String? ?? '',
       isPickup: j['isPickup'] as bool? ?? false,
       eta: j['eta'] != null

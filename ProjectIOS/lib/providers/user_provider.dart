@@ -2,21 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// User profile, login state and saved delivery details.
 class UserProvider extends ChangeNotifier {
   static const _passwordKey = 'password';
 
   final SharedPreferences _prefs;
 
-  /// The password is kept in the iOS Keychain / Android Keystore,
-  /// not in SharedPreferences (which is plain text).
   final FlutterSecureStorage _secure = const FlutterSecureStorage();
 
   UserProvider(this._prefs);
 
   bool get isRegistered => _prefs.getBool('registration_complete') ?? false;
 
-  // Users who registered before login existed stay logged in.
   bool get isLoggedIn => _prefs.getBool('logged_in') ?? isRegistered;
 
   String get name => _prefs.getString('profile_name') ?? 'Guest';

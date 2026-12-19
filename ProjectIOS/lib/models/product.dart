@@ -1,4 +1,3 @@
-/// Catalog product loaded from the REST API.
 class Product {
   final String id;
   final String name;
@@ -20,7 +19,6 @@ class Product {
     required this.tags,
   });
 
-  /// Numbers may come as int or double, so cast to num first.
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
       id: json['id'] as String,
@@ -45,6 +43,5 @@ class Product {
     'tags': tags,
   };
 
-  /// Photos are bundled; the API sends only the file name.
   String get imagePath => 'assets/images/$image';
 }

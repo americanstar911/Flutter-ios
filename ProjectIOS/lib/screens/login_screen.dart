@@ -23,7 +23,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    // Prefill the email of the saved account.
     final user = context.read<UserProvider>();
     if (user.isRegistered) _emailController.text = user.email;
   }

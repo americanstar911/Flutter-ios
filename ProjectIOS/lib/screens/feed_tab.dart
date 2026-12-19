@@ -18,14 +18,12 @@ class _FeedTabState extends State<FeedTab> {
   static const categories = ['TABI', 'REPLICA', 'FUTURE'];
   String selected = 'TABI';
 
-  // Search with debounce: filter only after the user stops typing.
   static const searchDelay = Duration(milliseconds: 400);
   final searchController = TextEditingController();
   Timer? searchTimer;
   String query = '';
 
   void onSearchChanged(String text) {
-    // Every new letter cancels the old timer and starts a new one.
     searchTimer?.cancel();
     searchTimer = Timer(searchDelay, () {
       setState(() => query = text.trim().toLowerCase());
@@ -49,7 +47,6 @@ class _FeedTabState extends State<FeedTab> {
   Widget build(BuildContext context) {
     final products = context.watch<ProductsProvider>();
 
-    // 3 states: loading -> success, or error with Retry.
     if (products.status == LoadStatus.loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -63,8 +60,6 @@ class _FeedTabState extends State<FeedTab> {
   }
 
   Widget _buildFeed(BuildContext context, ProductsProvider products) {
-    // With a search query: search all collections by name.
-    // Without one: show the selected collection.
     final List<Product> items;
     if (query.isEmpty) {
       items = products.items.where((p) => p.category == selected).toList();
@@ -78,7 +73,6 @@ class _FeedTabState extends State<FeedTab> {
       onRefresh: () =>
           context.read<ProductsProvider>().load(showSpinner: false),
       child: ListView(
-        // Lets pull-to-refresh work even with few items.
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
@@ -102,7 +96,6 @@ class _FeedTabState extends State<FeedTab> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Collections are hidden while searching.
                   if (query.isEmpty)
                     Wrap(
                       spacing: 8,

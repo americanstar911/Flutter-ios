@@ -5,8 +5,6 @@ import '../models/product.dart';
 import '../providers/products_provider.dart';
 import 'detail_screen.dart';
 
-/// Opened by a deep link: `narxoz://store/product/ID`
-/// Finds the product in the catalog and shows the normal Detail screen.
 class ProductLinkScreen extends StatelessWidget {
   final String productId;
 
@@ -16,7 +14,6 @@ class ProductLinkScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final products = context.watch<ProductsProvider>();
 
-    // The catalog may still be loading when the app is opened by a link.
     if (products.status == LoadStatus.loading) {
       return _message(context, const CircularProgressIndicator());
     }
